@@ -1,0 +1,6 @@
+node_modules
+.next
+.env*.local
+assets/_originals/
+public/videos/*.mp4
+.DS_Store

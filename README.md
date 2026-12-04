@@ -1,11 +1,19 @@
-<div align="center">
+# PLACED OUTDOOR — placedsheds.vercel.app
+Built in our shop. Placed in one day.
+Next.js App Router + Vercel + GitHub. main = production.
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+## Run locally
+npm install
+npm run dev
 
-  <h1>Built with AI Studio</h2>
+## Env vars (Vercel only, never in code)
+NEXT_PUBLIC_SITE_URL=https://placedsheds.vercel.app
+STORAGE_URL / STORAGE_KEY, EMAIL_API_KEY, ANALYTICS_ID
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Assets
+- Covers: optimized only in public/covers/ (max 1600px, <300KB, WebP/JPG, sRGB)
+- Videos: posters in public/videos/posters/, full videos in Vercel Blob / Cloudinary / S3 — NOT in public/
+- Source of truth: data/blogs.json, BRAND.md, NOTEBOOK-TRUTH.md
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+## Branches
+main = production, preview/feature = Vercel previews, archive/html-prototype = old HTML prototype

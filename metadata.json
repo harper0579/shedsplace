@@ -1,0 +1,7 @@
+{
+  "name": "Placed Sheds",
+  "description": "Custom Shed Builder, Catalog, Quotes, and Lead Generation for Placed Outdoor in Quispamsis, Saint John, Southern NB",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

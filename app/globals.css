@@ -1,0 +1,28 @@
+﻿body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #ffffff; color: #1a1a1a; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; }
+.site-header { background: #000000; color: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 4px solid #c67a3a; }
+.brand { color: #ffffff; font-weight: 800; letter-spacing: 1px; font-size: 20px; text-decoration: none; }
+.site-header nav a { color: #ffffff; text-decoration: none; margin-left: 18px; font-weight: 600; }
+.site-header nav a:hover { color: #e8a86a; text-decoration: underline; }
+.site-main { flex: 1; width: 100%; box-sizing: border-box; padding: 28px 20px 60px; background: #ffffff; color: #1a1a1a; }
+.site-main > * { max-width: 1120px; margin-left: auto; margin-right: auto; }
+.site-main h1 { font-size: 42px; line-height: 1.1; margin: 0 0 12px; color: #111111; }
+.site-main h2 { font-size: 28px; margin: 28px 0 10px; color: #111111; }
+.site-main h3 { font-size: 20px; margin: 20px 0 8px; color: #111111; }
+.site-main p { margin: 0 0 14px; }
+.site-main a { color: #8a4b1a; font-weight: 600; }
+.site-main a:hover { color: #c67a3a; }
+.site-main button, .site-main input[type=submit] { background: #c67a3a; color: #ffffff; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+.site-main button:hover { background: #a85f28; }
+.site-main input, .site-main select, .site-main textarea { padding: 10px; border: 1px solid #cccccc; border-radius: 6px; width: 100%; max-width: 420px; box-sizing: border-box; margin: 4px 0 12px; }
+.site-main ul { padding-left: 20px; }
+.site-main li { margin-bottom: 6px; }
+.site-main table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+.site-main th, .site-main td { border: 1px solid #dddddd; padding: 10px; text-align: left; }
+.site-main th { background: #111111; color: #ffffff; }
+.site-footer { background: #000000; color: #dddddd; text-align: center; padding: 20px; font-size: 14px; border-top: 4px solid #c67a3a; }
+@media (max-width: 700px) {
+  .site-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .site-header nav a { margin-left: 0; margin-right: 14px; }
+  .site-main h1 { font-size: 32px; }
+  .site-main { padding: 20px 14px 40px; }
+}
