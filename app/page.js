@@ -1,4 +1,5 @@
 'use client';
+export const dynamic = 'force-dynamic';
 import { useState } from 'react';
 const PRODUCTS = [
   { name: 'Luxury Shed 10x12', base: 5999, img: '/img/img-u7533771074423557842-1.webp', desc: 'Black shed, cedar trim. Storage, office, or workshop.' },
