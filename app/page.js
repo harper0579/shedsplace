@@ -33,8 +33,7 @@ export default function Home() {
         <nav style={{ display: 'flex', gap: '16px', fontWeight: 600 }}>
           <a href="/catalog" style={{ color: '#111', textDecoration: 'none' }}>Catalog</a>
           <a href="/configurator" style={{ color: '#111', textDecoration: 'none' }}>Configurator</a>
-          <a href="/movies" style={{ color: '#111', textDecoration: 'none' }}>Movies</a>
-          <a href="/blog" style={{ color: '#111', textDecoration: 'none' }}>Blog</a>
+          <a href="/blog" style={{ color: '#111', textDecoration: 'none' }}>Blog (50+ Videos)</a>
           <a href="/quote" style={{ color: '#111', textDecoration: 'none' }}>Quote</a>
         </nav>
       </header>

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import { useState } from 'react';
 export default function Quote() {
   const [name, setName] = useState('');
@@ -7,12 +7,8 @@ export default function Quote() {
   const [msg, setMsg] = useState('');
   const [sent, setSent] = useState(false);
   return (
-    <div style={{ fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif', color: '#111', background: '#fff' }}>
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', borderBottom: '1px solid #eee' }}>
-        <a href="/"><img src="/logos/placed-black-logo.png" alt="PLACED OUTDOOR" style={{ height: '44px' }} /></a>
-        <nav style={{ display: 'flex', gap: '16px', fontWeight: 600 }}><a href="/catalog" style={{ color: '#111', textDecoration: 'none' }}>Catalog</a><a href="/configurator" style={{ color: '#111', textDecoration: 'none' }}>Configurator</a><a href="/blog" style={{ color: '#111', textDecoration: 'none' }}>Blog</a><a href="/quote" style={{ color: '#111', textDecoration: 'none' }}>Quote</a></nav>
-      </header>
-      <section style={{ padding: '32px 20px', maxWidth: '720px', margin: '0 auto' }}>
+    <div>
+      <section style={{ maxWidth: '720px', margin: '0 auto' }}>
         <h1 style={{ fontSize: '40px', margin: '0 0 8px' }}>Get a quote</h1>
         <p style={{ color: '#555' }}>$4,499 to $9,999 CAD + HST. 15% NB HST. 30% pre-tax deposit. Cash or Interac E-Transfer only.</p>
         <div style={{ display: 'grid', gap: '12px', marginTop: '18px' }}>
@@ -25,7 +21,6 @@ export default function Quote() {
         </div>
         <p style={{ marginTop: '16px', color: '#555' }}>Locations: Quispamsis, Saint John, Southern NB.</p>
       </section>
-      <footer style={{ borderTop: '1px solid #eee', padding: '20px', textAlign: 'center', color: '#666', fontSize: '13px' }}>PLACED OUTDOOR - Built in our shop. Placed in one day.</footer>
     </div>
   );
 }

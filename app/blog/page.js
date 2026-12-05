@@ -1,32 +1,78 @@
-const POSTS = [
-  { slug: 'blog-001-dealer-lot-arbitrage-cash-beats-rto', title: 'Dealer Lot Arbitrage: Cash Beats RTO', desc: 'Why lot sheds cost more than they look, and why cash wins.', img: '/img/img-u7533771074423557842-1.webp' },
-  { slug: 'blog-002-10-m2-permit-rule-know-before-you-build', title: '10 m2 Permit Rule: Know Before You Build', desc: 'The rule everyone quotes wrong, and what it means in NB.', img: '/img/img-u7533771074423557842-4.webp' },
-  { slug: 'blog-003-bay-of-fundy-snow-loads-4-12-steel-pitch', title: 'Bay of Fundy Snow Loads', desc: 'Why pitch and steel matter on the Fundy coast.', img: '/img/image_20261130_002903.webp' },
-  { slug: 'blog-004-foundations-gravel-pad-vs-concrete', title: 'Foundations: Gravel Pad vs Concrete', desc: 'When a pad is enough, and when it is not.', img: '/img/img-u7533771074423557842-2.webp' },
-  { slug: 'blog-005-heat-pump-cover-airflow', title: 'Heat Pump Cover Airflow', desc: 'Protect it without choking it.', img: '/img/img-u7533771074423557842-5.webp' },
-  { slug: 'blog-006-generator-box-ventilation', title: 'Generator Box Ventilation', desc: 'Quiet, safe, and cedar trimmed.', img: '/img/image_20261130_002904.webp' }
-];
+'use client';
+import { allBlogs } from '../../lib/blogs';
+
 export default function Blog() {
   return (
-    <div style={{ fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif', color: '#111', background: '#fff' }}>
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', borderBottom: '1px solid #eee' }}>
-        <a href="/"><img src="/logos/placed-black-logo.png" alt="PLACED OUTDOOR" style={{ height: '44px' }} /></a>
-        <nav style={{ display: 'flex', gap: '16px', fontWeight: 600 }}><a href="/catalog" style={{ color: '#111', textDecoration: 'none' }}>Catalog</a><a href="/configurator" style={{ color: '#111', textDecoration: 'none' }}>Configurator</a><a href="/movies" style={{ color: '#111', textDecoration: 'none' }}>Movies</a><a href="/blog" style={{ color: '#111', textDecoration: 'none' }}>Blog</a><a href="/quote" style={{ color: '#111', textDecoration: 'none' }}>Quote</a></nav>
-      </header>
-      <section style={{ padding: '32px 20px', maxWidth: '1100px', margin: '0 auto' }}>
-        <h1 style={{ fontSize: '40px', margin: '0 0 8px' }}>108 Guides</h1>
-        <p style={{ color: '#555', margin: '0 0 20px' }}>Permits, snow loads, foundations, dealer lot math. Read before you build.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
-          {POSTS.map((p) => (
-            <a key={p.slug} href={`/blog/${p.slug}`} style={{ border: '1px solid #eee', borderRadius: '16px', overflow: 'hidden', textDecoration: 'none', color: '#111', display: 'block' }}>
-              <img src={p.img} alt={p.title} style={{ width: '100%', height: '180px', objectFit: 'cover', display: 'block' }} />
-              <div style={{ padding: '16px' }}><h3 style={{ margin: '0 0 6px' }}>{p.title}</h3><p style={{ color: '#555', fontSize: '14px', margin: 0 }}>{p.desc}</p><p style={{ fontWeight: 800, marginTop: '10px' }}>Read guide -&gt;</p></div>
-            </a>
-          ))}
+    <div>
+      <section style={{ background: '#111', color: '#fff', padding: '40px 20px', textAlign: 'center', borderRadius: '16px', marginBottom: '32px' }}>
+        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+          <p style={{ letterSpacing: '2px', fontSize: '12px', fontWeight: 800, color: '#C68B4E', margin: '0 0 10px' }}>QUISPAMSIS | SAINT JOHN | SOUTHERN NB</p>
+          <h1 style={{ fontSize: '38px', fontWeight: 900, margin: '0 0 10px' }}>50+ Blog Posts & Related Videos</h1>
+          <p style={{ fontSize: '16px', color: '#ccc', margin: 0 }}>Each blog post includes an embedded video related to the topic. Built in our shop. Placed in one day.</p>
         </div>
-        <p style={{ color: '#555', marginTop: '20px' }}>Showing 6 featured. All 108 guides live at /blog/blog-001 through blog-108.</p>
       </section>
-      <footer style={{ borderTop: '1px solid #eee', padding: '20px', textAlign: 'center', color: '#666', fontSize: '13px' }}>PLACED OUTDOOR - Built in our shop. Placed in one day.</footer>
+
+      <div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
+          {allBlogs.map((p) => {
+            const videoFiles = [
+              '/assets/aistudio/image_20261202_133936__1__4ffa379c.mp4',
+              '/assets/aistudio/image_20261202_133938_aad21a67.mp4',
+              '/assets/aistudio/image_20261202_133934_da2a0ff5.mp4',
+              '/assets/aistudio/image_20261202_133932_dd463fd5.mp4'
+            ];
+            const vSrc = videoFiles[(p.number - 1) % videoFiles.length];
+            return (
+              <a
+                key={p.slug}
+                href={`/blog/${p.slug}`}
+                style={{
+                  border: '1px solid #eaeaea',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                  textDecoration: 'none',
+                  color: '#111',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  background: '#fff',
+                  transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.04)'
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 10px 24px rgba(0,0,0,0.08)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.04)'; }}
+              >
+                <div style={{ position: 'relative', height: '170px', background: '#000' }}>
+                  <video
+                    src={vSrc}
+                    muted
+                    loop
+                    playsInline
+                    onMouseEnter={(e) => e.target.play().catch(() => {})}
+                    onMouseLeave={(e) => { e.target.pause(); e.target.currentTime = 0; }}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
+                  <div style={{ position: 'absolute', top: '10px', left: '10px', background: 'rgba(0,0,0,0.75)', color: '#fff', padding: '4px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 800 }}>
+                    Blog #{p.number} - {p.category}
+                  </div>
+                  <div style={{ position: 'absolute', bottom: '10px', right: '10px', background: '#C68B4E', color: '#111', padding: '4px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 800 }}>
+                    ▶ Video Included
+                  </div>
+                </div>
+                <div style={{ padding: '16px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                  <div>
+                    <h3 style={{ margin: '0 0 6px', fontSize: '16px', fontWeight: 800 }}>{p.title}</h3>
+                    <p style={{ color: '#555', fontSize: '13px', margin: 0, lineHeight: 1.4 }}>{p.blurb || p.meta_description}</p>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '14px', borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 800, color: '#C68B4E' }}>{p.price_hint || 'From $4,499 CAD + HST'}</span>
+                    <span style={{ fontSize: '13px', fontWeight: 700, color: '#111' }}>Read & watch -&gt;</span>
+                  </div>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

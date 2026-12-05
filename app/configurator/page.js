@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import { useState } from 'react';
 const PRODUCTS = [
   { name: 'Luxury Shed 10x12', base: 5999, img: '/img/img-u7533771074423557842-1.webp', desc: 'Black shed, cedar trim. Storage, office, or workshop.' },
@@ -44,12 +44,8 @@ export default function Configurator() {
     { item: 'Roof rafters', cut: '78 in' }
   ];
   return (
-    <div style={{ fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif', color: '#111', background: '#fff' }}>
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', borderBottom: '1px solid #eee', position: 'sticky', top: 0, background: '#fff', zIndex: 10 }}>
-        <a href="/"><img src="/logos/placed-black-logo.png" alt="PLACED OUTDOOR" style={{ height: '44px' }} /></a>
-        <nav style={{ display: 'flex', gap: '16px', fontWeight: 600 }}><a href="/catalog" style={{ color: '#111', textDecoration: 'none' }}>Catalog</a><a href="/configurator" style={{ color: '#111', textDecoration: 'none' }}>Configurator</a><a href="/blog" style={{ color: '#111', textDecoration: 'none' }}>Blog</a><a href="/quote" style={{ color: '#111', textDecoration: 'none' }}>Quote</a></nav>
-      </header>
-      <section style={{ padding: '32px 20px', maxWidth: '1100px', margin: '0 auto' }}>
+    <div>
+      <section>
         <p style={{ letterSpacing: '2px', fontSize: '12px', fontWeight: 800 }}>CUSTOM ORDER</p>
         <h1 style={{ fontSize: '40px', margin: '6px 0 8px' }}>Custom-Order Configurator</h1>
         <p style={{ color: '#555', maxWidth: '640px' }}>Pick your build, see the real price, get material and cut lists for the builder. Subtotal = (Base + Options + Delivery) x Qty. Total = Subtotal x 1.15. Deposit = Subtotal x 0.30 pre-tax.</p>
@@ -92,7 +88,6 @@ export default function Configurator() {
           </div>
         </div>
       </section>
-      <footer style={{ borderTop: '1px solid #eee', padding: '20px', textAlign: 'center', color: '#666', fontSize: '13px' }}>PLACED OUTDOOR - Built in our shop. Placed in one day.</footer>
     </div>
   );
 }
