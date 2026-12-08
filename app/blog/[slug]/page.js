@@ -70,7 +70,7 @@ export default function BlogDetail({ params }) {
                 preload="metadata"
                 style={{
                   width: '100%',
-                  maxHeight: '460px',
+                  aspectRatio: '3 / 2',
                   objectFit: 'cover',
                   display: 'block',
                 }}
@@ -110,7 +110,7 @@ export default function BlogDetail({ params }) {
                 alt={post.title}
                 style={{
                   width: '100%',
-                  maxHeight: '440px',
+                  aspectRatio: '3 / 2',
                   objectFit: 'cover',
                   display: 'block',
                 }}
@@ -179,6 +179,50 @@ export default function BlogDetail({ params }) {
             </div>
           </section>
 
+          {/* Companion Editorial Edition Poster */}
+          {post.posterUrl && (
+            <section className="blog-poster-panel">
+              <div
+                style={{
+                  borderRadius: 'var(--radius-sm)',
+                  overflow: 'hidden',
+                  border: '1px solid var(--border-dark)',
+                  background: '#0b0b0d',
+                }}
+              >
+                <img
+                  src={post.posterUrl}
+                  alt={post.posterTitle || post.title}
+                  style={{
+                    width: '100%',
+                    height: 'auto',
+                    display: 'block',
+                  }}
+                />
+              </div>
+              <div>
+                <p className="kicker" style={{ color: 'var(--cedar-light)', marginBottom: '6px' }}>
+                  Featured Build Study · Guide #{post.number}
+                </p>
+                <h2 style={{ margin: '0 0 10px', fontSize: '22px', fontWeight: 500, color: '#ffffff' }}>
+                  {post.posterTitle}
+                </h2>
+                <p style={{ margin: '0 0 18px', fontSize: '14px', color: 'var(--ink-on-dark-muted)' }}>
+                  Shop-framed in Quispamsis with 42 PSF snow-load engineering,
+                  matte black siding, and kiln-dried Western Red Cedar trim.
+                </p>
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  <a href="/configurator" className="btn btn-primary" style={{ minHeight: '38px', fontSize: '13px' }}>
+                    Configure &amp; Pay 30%
+                  </a>
+                  <a href="/catalog#lookbook" className="btn btn-outline-light" style={{ minHeight: '38px', fontSize: '13px' }}>
+                    Full Lookbook
+                  </a>
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* Locked End-Card Brand Lockup */}
           <div
             style={{
@@ -199,7 +243,7 @@ export default function BlogDetail({ params }) {
                 Guide #{post.number} · {post.title}
               </p>
               <p style={{ margin: 0, fontSize: '13px', color: 'var(--ink-secondary)' }}>
-                placedsheds.vercel.app · Quispamsis, Saint John, Southern NB
+                shedsplace.vercel.app · placed.sj@outlook.com · Quispamsis, Saint John, Rothesay, Hampton
               </p>
             </div>
             <img

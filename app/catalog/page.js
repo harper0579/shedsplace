@@ -2,12 +2,13 @@
 export const dynamic = 'force-dynamic';
 
 import { useState } from 'react';
-import { PRODUCTS, SIZES, formatCAD } from '../../lib/catalog';
+import { PRODUCTS, SIZES, LOOKBOOK_EDITIONS, formatCAD } from '../../lib/catalog';
 
 const CATALOG_TABS = ['All', 'Luxury Sheds', 'Enclosures & Boxes'];
 
 export default function Catalog() {
   const [activeTab, setActiveTab] = useState('All');
+  const [lightboxItem, setLightboxItem] = useState(null);
 
   const visibleProducts =
     activeTab === 'All'
@@ -22,8 +23,8 @@ export default function Catalog() {
           <h1 className="page-title">Shed &amp; Enclosure Catalog</h1>
           <p className="page-lead">
             Every structure is shop-built in matte black with Western Red Cedar
-            trim. Priced transparently in CAD + 15% NB HST with a 30% pre-tax
-            deposit.
+            trim. Priced transparently in CAD + 15% NB HST—pay 30% upfront with
+            any payment method to start your build for 2-week site setup.
           </p>
         </div>
 
@@ -89,7 +90,7 @@ export default function Catalog() {
         </div>
 
         {/* Specification & Size Pricing Matrix */}
-        <div style={{ marginBottom: '48px' }}>
+        <div style={{ marginBottom: '64px' }}>
           <p className="kicker">Locked Pricing Matrix</p>
           <h2 className="section-title" style={{ marginBottom: '16px' }}>
             Luxury Shed footprints &amp; structural specifications
@@ -102,7 +103,7 @@ export default function Catalog() {
                   <th>Area</th>
                   <th>Framing &amp; Snow Load</th>
                   <th>Base Price (CAD)</th>
-                  <th>30% Pre-Tax Deposit</th>
+                  <th>30% Upfront Deposit</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -137,6 +138,61 @@ export default function Catalog() {
           </div>
         </div>
 
+        {/* Full 11-Poster Architectural & Seasonal Lookbook */}
+        <div id="lookbook" style={{ marginBottom: '64px' }}>
+          <div className="section-head">
+            <div>
+              <p className="kicker">Visual Editions &amp; Lookbook</p>
+              <h2 className="section-title">11 seasonal, solar &amp; cedar style studies</h2>
+              <p className="section-desc">
+                Click any edition to inspect full-size artwork or jump straight
+                to the matching footprint and options in the Configurator.
+              </p>
+            </div>
+          </div>
+
+          <div className="lookbook-grid">
+            {LOOKBOOK_EDITIONS.map((item) => (
+              <article key={item.id} className="lookbook-card">
+                <button
+                  type="button"
+                  className="lookbook-trigger"
+                  aria-label={`Inspect ${item.title}`}
+                  onClick={() => setLightboxItem(item)}
+                >
+                  <div className="lookbook-frame" style={{ background: item.bgTone }}>
+                    <img src={item.img} alt={item.title} />
+                  </div>
+                </button>
+                <div className="card-body">
+                  <p className="card-meta">{item.edition}</p>
+                  <h3 className="card-title">{item.title}</h3>
+                  <p className="card-copy">{item.caption}</p>
+                  <div className="card-footer-row">
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      style={{ minHeight: '34px', padding: '0 12px', fontSize: '12px' }}
+                      onClick={() => setLightboxItem(item)}
+                    >
+                      Enlarge
+                    </button>
+                    <a
+                      href={`/configurator?model=${encodeURIComponent(
+                        item.modelId
+                      )}&size=${encodeURIComponent(item.sizeId)}`}
+                      className="btn btn-dark"
+                      style={{ minHeight: '34px', padding: '0 12px', fontSize: '12px' }}
+                    >
+                      Configure →
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+
         <div
           style={{
             background: 'var(--bg-surface)',
@@ -164,6 +220,54 @@ export default function Catalog() {
           </a>
         </div>
       </div>
+
+      {lightboxItem && (
+        <div
+          className="lightbox-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxItem.title}
+          onClick={() => setLightboxItem(null)}
+        >
+          <div className="lightbox-panel" onClick={(e) => e.stopPropagation()}>
+            <div style={{ background: lightboxItem.bgTone, borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
+              <img
+                src={lightboxItem.img}
+                alt={lightboxItem.title}
+                style={{ width: '100%', maxHeight: '78vh', objectFit: 'contain', display: 'block' }}
+              />
+            </div>
+            <div>
+              <p className="kicker" style={{ color: 'var(--cedar-light)' }}>
+                {lightboxItem.edition}
+              </p>
+              <h3 style={{ margin: '0 0 12px', fontSize: '26px', fontWeight: 500, color: '#ffffff' }}>
+                {lightboxItem.title}
+              </h3>
+              <p style={{ margin: '0 0 24px', color: 'var(--ink-on-dark-muted)', fontSize: '15px', lineHeight: 1.6 }}>
+                {lightboxItem.caption}
+              </p>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                <a
+                  href={`/configurator?model=${encodeURIComponent(
+                    lightboxItem.modelId
+                  )}&size=${encodeURIComponent(lightboxItem.sizeId)}`}
+                  className="btn btn-primary"
+                >
+                  Configure This Style →
+                </a>
+                <button
+                  type="button"
+                  className="btn btn-outline-light"
+                  onClick={() => setLightboxItem(null)}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

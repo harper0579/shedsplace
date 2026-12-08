@@ -49,8 +49,8 @@ export default function Quote() {
           <h1 className="page-title">Request a Site &amp; Build Quote</h1>
           <p className="page-lead">
             Luxury Sheds $4,499 – $9,999 CAD + 15% NB HST. Enclosures $799 –
-            $2,499 CAD + HST. 30% pre-tax deposit via Cash or Interac
-            E-Transfer only.
+            $2,499 CAD + HST. 30% upfront deposit via Credit/Debit Card, Interac
+            E-Transfer, or Cash starts your build for 14-day site prep &amp; setup.
           </p>
         </div>
 
@@ -84,7 +84,7 @@ export default function Quote() {
               />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '14px' }}>
+            <div className="form-grid-2" style={{ marginBottom: '14px' }}>
               <div>
                 <label htmlFor="quote-product" className="field-label">
                   Build Interest
@@ -117,6 +117,7 @@ export default function Quote() {
                 >
                   <option value="Quispamsis">Quispamsis</option>
                   <option value="Rothesay">Rothesay</option>
+                  <option value="Hampton">Hampton</option>
                   <option value="Saint John">Saint John</option>
                   <option value="Grand Bay-Westfield">Grand Bay-Westfield</option>
                   <option value="Southern NB">Other Southern NB</option>
@@ -192,19 +193,28 @@ export default function Quote() {
                 Shop Standards
               </p>
               <h2 style={{ margin: '0 0 12px', fontSize: '20px', fontWeight: 600 }}>
-                Built in our shop. Placed in one day.
+                Built in our shop. Set up in 14 days.
               </h2>
-              <p style={{ margin: '0 0 14px', fontSize: '14px', color: 'var(--ink-on-dark-muted)' }}>
-                Serving Quispamsis, Saint John, and Southern New Brunswick with
-                black siding, Western Red Cedar trim, and 42 PSF Fundy snow-load
-                framing.
+              <p style={{ margin: '0 0 12px', fontSize: '14px', color: 'var(--ink-on-dark-muted)' }}>
+                Serving Quispamsis, Rothesay, Saint John, Hampton, and Southern
+                New Brunswick with black siding, Western Red Cedar trim, and 42 PSF
+                Fundy snow-load framing.
+              </p>
+              <p style={{ margin: '0 0 18px', fontSize: '14px', color: '#ffffff' }}>
+                Direct Shop Email:{' '}
+                <a
+                  href="mailto:placed.sj@outlook.com"
+                  style={{ color: 'var(--cedar-light)', textDecoration: 'underline' }}
+                >
+                  placed.sj@outlook.com
+                </a>
               </p>
               <a
                 href="/configurator"
                 className="btn btn-outline-light"
                 style={{ width: '100%' }}
               >
-                Build Exact Spec in Configurator
+                Pick Everything &amp; Pay 30% Online
               </a>
             </div>
           </aside>

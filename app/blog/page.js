@@ -123,7 +123,7 @@ export default function Blog() {
                 className="card"
                 style={{ textDecoration: 'none' }}
               >
-                <div className="card-media">
+                <div className="card-media blog-card-media">
                   {post.hasVideo ? (
                     <video
                       src={post.videoUrl}

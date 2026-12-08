@@ -22,10 +22,10 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
-  metadataBase: new URL('https://placedsheds.vercel.app'),
+  metadataBase: new URL('https://shedsplace.vercel.app'),
   title: 'PLACED OUTDOOR — Built in our shop. Placed in one day.',
   description:
-    'Black shed + cedar trim. Shop-built in Quispamsis, placed in one day across Saint John and Southern NB. $4,499–$9,999 CAD + HST.',
+    'Black shed + cedar trim. Shop-built in Quispamsis and set up in two weeks across Saint John, Rothesay, Hampton & Southern NB. $4,499–$9,999 CAD + HST.',
 };
 
 export default function RootLayout({ children }) {

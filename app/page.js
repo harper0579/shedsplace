@@ -8,6 +8,7 @@ import {
   SIZES,
   BUILD_OPTIONS,
   DELIVERY_ZONES,
+  LOOKBOOK_EDITIONS,
   formatCAD,
 } from '../lib/catalog';
 
@@ -15,22 +16,22 @@ const STEPS = [
   {
     num: '01',
     title: 'Configure your build',
-    desc: 'Pick footprint, cedar door style, insulation, electrical, and delivery zone with exact CAD + HST math.',
+    desc: 'Pick footprint, options, and delivery zone with exact CAD + 15% NB HST pricing and a live material & cut list.',
   },
   {
     num: '02',
-    title: 'Lock your build week',
-    desc: 'A 30% pre-tax deposit via Cash or Interac E-Transfer reserves materials and your Quispamsis shop slot.',
+    title: 'Agree, pay 30% & start',
+    desc: 'Confirm your final CAD total and pay the 30% deposit online using Card, Interac E-Transfer, or Cash.',
   },
   {
     num: '03',
-    title: 'Shop fabrication',
-    desc: 'Framed 16" O.C. indoors with a 4:12 steel roof pitch and kiln-dried Western Red Cedar trim.',
+    title: 'Shop build & dispatch',
+    desc: 'Your order emails the material list for hardware pickup and sends the cut sheet straight to our Quispamsis builder.',
   },
   {
     num: '04',
-    title: 'Placed in one day',
-    desc: 'Delivered and levelled onto your gravel pad in a single day across Quispamsis, Saint John, and Southern NB.',
+    title: 'Site prep & setup in 14 days',
+    desc: 'Two weeks later, our crew arrives for site prep, delivery, and complete single-day setup.',
   },
 ];
 
@@ -40,6 +41,7 @@ export default function Home() {
   const [selectedOptionIds, setSelectedOptionIds] = useState([]);
   const [deliveryId, setDeliveryId] = useState(DELIVERY_ZONES[0].id);
   const [qty, setQty] = useState(1);
+  const [lightboxItem, setLightboxItem] = useState(null);
 
   const isLuxuryProduct = selectedProduct.category === 'Luxury Sheds';
   const activeSizeObj = SIZES.find((s) => s.id === selectedSizeId) || SIZES[1];
@@ -89,19 +91,19 @@ export default function Home() {
         <div className="hero-scrim" />
         <div className="hero-inner">
           <p className="kicker" style={{ color: 'var(--cedar-light)' }}>
-            Quispamsis · Saint John · Southern New Brunswick
+            Quispamsis · Rothesay · Saint John · Hampton · Southern NB
           </p>
           <h1 className="hero-title">
             Built in our shop. Placed in one day.
           </h1>
           <p className="hero-sub">
             Signature matte black siding and kiln-dried Western Red Cedar trim.
-            Framed indoors for Bay of Fundy snow loads—never dealer-lot surplus,
-            never rent-to-own markups.
+            Configure everything online, pay 30% to start building, and we arrive
+            two weeks later for site prep and setup.
           </p>
           <div className="hero-actions">
             <a href="/configurator" className="btn btn-primary">
-              Build Custom Order
+              Build &amp; Pay 30% Deposit
             </a>
             <a href="/catalog" className="btn btn-outline-light">
               Explore Catalog
@@ -112,13 +114,13 @@ export default function Home() {
               <strong>$4,499 – $9,999</strong> CAD + 15% NB HST
             </span>
             <span className="hero-meta-item">
-              <strong>30% pre-tax deposit</strong> locks your build week
+              <strong>30% upfront deposit</strong> starts build immediately
             </span>
             <span className="hero-meta-item">
-              <strong>42 PSF</strong> Bay of Fundy snow-load framing
+              <strong>14-day turnaround</strong> for site prep &amp; setup
             </span>
             <span className="hero-meta-item">
-              <strong>Cash or Interac E-Transfer</strong> only
+              <strong>Card, Interac E-Transfer &amp; Cash</strong> accepted
             </span>
           </div>
         </div>
@@ -194,7 +196,7 @@ export default function Home() {
 
           <div className="split-2">
             <div className="ledger-card-dark">
-              <div style={{ display: 'grid', gridTemplateColumns: isLuxuryProduct ? '1fr 1fr' : '1fr', gap: '16px', marginBottom: '20px' }}>
+              <div className={isLuxuryProduct ? 'form-grid-2' : undefined} style={{ marginBottom: '20px' }}>
                 <div>
                   <label htmlFor="home-product-select" className="field-label">
                     Model
@@ -276,7 +278,7 @@ export default function Home() {
                 })}
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px', gap: '16px' }}>
+              <div className="form-grid-qty">
                 <div>
                   <label htmlFor="home-delivery-select" className="field-label">
                     Delivery Zone
@@ -345,7 +347,7 @@ export default function Home() {
                 <span className="font-mono">{formatCAD(optionsTotal, 2)}</span>
               </div>
               <div className="ledger-row">
-                <span>Delivery ({deliveryObj.label.split(' ')[0]})</span>
+                <span>Delivery ({deliveryObj.label.split(',')[0]})</span>
                 <span className="font-mono">{formatCAD(deliveryObj.price, 2)}</span>
               </div>
               <div className="ledger-row">
@@ -370,7 +372,7 @@ export default function Home() {
               </div>
 
               <p style={{ fontSize: '12px', color: 'var(--ink-muted)', margin: '12px 0 18px' }}>
-                Cash or Interac E-Transfer only. No financing or rent-to-own markups.
+                All major payment methods accepted (Credit/Debit Card, Interac E-Transfer, Cash). Site prep &amp; setup arrives 14 days from deposit.
               </p>
 
               <a
@@ -378,7 +380,7 @@ export default function Home() {
                 className="btn btn-primary"
                 style={{ width: '100%' }}
               >
-                Open in Full Configurator &amp; Cut List
+                Agree, Pay 30% &amp; Start Building →
               </a>
             </div>
           </div>
@@ -481,6 +483,114 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* 5. Architectural Lookbook & Seasonal Editions */}
+      <section className="section-surface">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <p className="kicker">Studio Lookbook</p>
+              <h2 className="section-title">Architectural &amp; off-grid studies</h2>
+              <p className="section-desc">
+                Solar-ready slopes, matte black cedar profiles, and four-season
+                studios—click any edition to inspect full-size or configure it.
+              </p>
+            </div>
+            <a href="/catalog#lookbook" className="btn btn-outline">
+              All 11 Editions →
+            </a>
+          </div>
+
+          <div className="lookbook-grid">
+            {LOOKBOOK_EDITIONS.slice(0, 4).map((item) => (
+              <article key={item.id} className="lookbook-card">
+                <button
+                  type="button"
+                  className="lookbook-trigger"
+                  aria-label={`Inspect ${item.title}`}
+                  onClick={() => setLightboxItem(item)}
+                >
+                  <div className="lookbook-frame" style={{ background: item.bgTone }}>
+                    <img src={item.img} alt={item.title} />
+                  </div>
+                </button>
+                <div className="card-body">
+                  <p className="card-meta">{item.edition}</p>
+                  <h3 className="card-title">{item.title}</h3>
+                  <p className="card-copy">{item.caption}</p>
+                  <div className="card-footer-row">
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      style={{ minHeight: '34px', padding: '0 12px', fontSize: '12px' }}
+                      onClick={() => setLightboxItem(item)}
+                    >
+                      Enlarge
+                    </button>
+                    <a
+                      href={`/configurator?model=${encodeURIComponent(
+                        item.modelId
+                      )}&size=${encodeURIComponent(item.sizeId)}`}
+                      className="btn btn-dark"
+                      style={{ minHeight: '34px', padding: '0 12px', fontSize: '12px' }}
+                    >
+                      Configure →
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {lightboxItem && (
+        <div
+          className="lightbox-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxItem.title}
+          onClick={() => setLightboxItem(null)}
+        >
+          <div className="lightbox-panel" onClick={(e) => e.stopPropagation()}>
+            <div style={{ background: lightboxItem.bgTone, borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
+              <img
+                src={lightboxItem.img}
+                alt={lightboxItem.title}
+                style={{ width: '100%', maxHeight: '78vh', objectFit: 'contain', display: 'block' }}
+              />
+            </div>
+            <div>
+              <p className="kicker" style={{ color: 'var(--cedar-light)' }}>
+                {lightboxItem.edition}
+              </p>
+              <h3 style={{ margin: '0 0 12px', fontSize: '26px', fontWeight: 500, color: '#ffffff' }}>
+                {lightboxItem.title}
+              </h3>
+              <p style={{ margin: '0 0 24px', color: 'var(--ink-on-dark-muted)', fontSize: '15px', lineHeight: 1.6 }}>
+                {lightboxItem.caption}
+              </p>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                <a
+                  href={`/configurator?model=${encodeURIComponent(
+                    lightboxItem.modelId
+                  )}&size=${encodeURIComponent(lightboxItem.sizeId)}`}
+                  className="btn btn-primary"
+                >
+                  Configure This Style →
+                </a>
+                <button
+                  type="button"
+                  className="btn btn-outline-light"
+                  onClick={() => setLightboxItem(null)}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
