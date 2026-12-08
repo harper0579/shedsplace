@@ -220,6 +220,39 @@ export default function Portal() {
     }
   };
 
+  const handleDownloadSheet = (filename, text) => {
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleToggleChecklist = (idx) => {
+    if (!activeOrder) return;
+    const nextChecklist = activeOrder.checklist.map((item, i) =>
+      i === idx ? { ...item, done: !item.done } : item
+    );
+    const updatedOrder = { ...activeOrder, checklist: nextChecklist };
+    setActiveOrder(updatedOrder);
+    const existsInSaved = savedOrders.some((o) => o.orderNo === activeOrder.orderNo);
+    if (existsInSaved) {
+      const nextSaved = savedOrders.map((o) =>
+        o.orderNo === activeOrder.orderNo ? updatedOrder : o
+      );
+      setSavedOrders(nextSaved);
+      try {
+        localStorage.setItem('placed_orders_v1', JSON.stringify(nextSaved));
+      } catch {
+        // ignore quota errors
+      }
+    }
+  };
+
   return (
     <div className="page-band">
       <div className="container" style={{ maxWidth: '980px' }}>
@@ -314,17 +347,25 @@ export default function Portal() {
                   2-Week Build &amp; Setup Checklist
                 </h3>
                 <div>
-                  {activeOrder.checklist.map((step) => (
-                    <div
+                  {activeOrder.checklist.map((step, idx) => (
+                    <button
                       key={step.label}
+                      type="button"
+                      aria-pressed={step.done}
+                      onClick={() => handleToggleChecklist(idx)}
                       style={{
+                        width: '100%',
+                        background: 'transparent',
+                        border: 'none',
+                        borderBottom: '1px solid var(--border-hairline)',
+                        textAlign: 'left',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '12px',
                         padding: '10px 0',
-                        borderBottom: '1px solid var(--border-hairline)',
                         fontSize: '14px',
                         color: step.done ? 'var(--ink-primary)' : 'var(--ink-muted)',
+                        cursor: 'pointer',
                       }}
                     >
                       <span
@@ -346,7 +387,7 @@ export default function Portal() {
                         {step.done ? '✓' : '·'}
                       </span>
                       <span>{step.label}</span>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -410,24 +451,41 @@ export default function Portal() {
                     </h3>
                   </div>
 
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    style={{ minHeight: '36px', fontSize: '13px' }}
-                    onClick={() =>
-                      handleCopySheet(
-                        sheetTab === 'hardware'
-                          ? activeOrder.dispatch.hardwareStoreText
-                          : activeOrder.dispatch.builderCutSheetText
-                      )
-                    }
-                  >
-                    {copied
-                      ? 'Copied to Clipboard'
-                      : sheetTab === 'hardware'
-                      ? 'Copy Hardware Store List'
-                      : 'Copy Builder Cut List'}
-                  </button>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      style={{ minHeight: '36px', fontSize: '13px' }}
+                      onClick={() =>
+                        handleCopySheet(
+                          sheetTab === 'hardware'
+                            ? activeOrder.dispatch.hardwareStoreText
+                            : activeOrder.dispatch.builderCutSheetText
+                        )
+                      }
+                    >
+                      {copied
+                        ? 'Copied to Clipboard'
+                        : sheetTab === 'hardware'
+                        ? 'Copy Hardware Store List'
+                        : 'Copy Builder Cut List'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-dark"
+                      style={{ minHeight: '36px', fontSize: '13px' }}
+                      onClick={() =>
+                        handleDownloadSheet(
+                          `${activeOrder.orderNo}-${sheetTab}-list.txt`,
+                          sheetTab === 'hardware'
+                            ? activeOrder.dispatch.hardwareStoreText
+                            : activeOrder.dispatch.builderCutSheetText
+                        )
+                      }
+                    >
+                      Download .txt
+                    </button>
+                  </div>
                 </div>
 
                 <div className="segmented-group" style={{ marginBottom: '14px' }}>

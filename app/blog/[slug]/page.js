@@ -145,9 +145,50 @@ export default function BlogDetail({ params }) {
             ))}
           </div>
 
+          {post.spec && (
+            <section
+              style={{
+                marginTop: '32px',
+                marginBottom: '28px',
+                background: '#ffffff',
+                border: '1px solid var(--border-hairline)',
+                borderRadius: 'var(--radius-md)',
+                padding: '22px 24px',
+              }}
+            >
+              <p className="kicker" style={{ marginBottom: '6px' }}>
+                Shop Specification · {post.category}
+              </p>
+              <div className="ledger-row">
+                <span>Footprint</span>
+                <span className="font-mono" style={{ fontSize: '13px', textAlign: 'right' }}>
+                  {post.spec.footprint}
+                </span>
+              </div>
+              <div className="ledger-row">
+                <span>Structure</span>
+                <span className="font-mono" style={{ fontSize: '13px', textAlign: 'right' }}>
+                  {post.spec.framing}
+                </span>
+              </div>
+              <div className="ledger-row">
+                <span>Exterior Finish</span>
+                <span className="font-mono" style={{ fontSize: '13px', textAlign: 'right' }}>
+                  {post.spec.cladding}
+                </span>
+              </div>
+              <div className="ledger-row" style={{ borderBottom: 'none' }}>
+                <span>Typical Pricing</span>
+                <span className="font-mono" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--cedar-hover)' }}>
+                  {post.priceHint}
+                </span>
+              </div>
+            </section>
+          )}
+
           <section
             style={{
-              marginTop: '36px',
+              marginTop: '28px',
               marginBottom: '36px',
               background: 'var(--bg-surface)',
               border: '1px solid var(--border-hairline)',
@@ -212,13 +253,52 @@ export default function BlogDetail({ params }) {
                   matte black siding, and kiln-dried Western Red Cedar trim.
                 </p>
                 <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                  <a href="/configurator" className="btn btn-primary" style={{ minHeight: '38px', fontSize: '13px' }}>
+                  <a
+                    href={`/configurator?model=${encodeURIComponent(
+                      post.recommendedModel || 'luxury-shed'
+                    )}&size=${encodeURIComponent(post.spec?.sizeId || '10x12')}`}
+                    className="btn btn-primary"
+                    style={{ minHeight: '38px', fontSize: '13px' }}
+                  >
                     Configure &amp; Pay 30%
                   </a>
                   <a href="/catalog#lookbook" className="btn btn-outline-light" style={{ minHeight: '38px', fontSize: '13px' }}>
                     Full Lookbook
                   </a>
                 </div>
+              </div>
+            </section>
+          )}
+
+          {/* Related Field Guides */}
+          {post.related && post.related.length > 0 && (
+            <section style={{ marginBottom: '32px' }}>
+              <p className="kicker">Keep Exploring</p>
+              <h2 style={{ margin: '0 0 16px', fontSize: '21px', fontWeight: 600 }}>
+                Related {post.category} Field Guides
+              </h2>
+              <div className="grid-3">
+                {post.related.map((rel) => (
+                  <a
+                    key={rel.slug}
+                    href={`/blog/${rel.slug}`}
+                    className="card"
+                    style={{ textDecoration: 'none' }}
+                  >
+                    <div className="card-media blog-card-media">
+                      <img src={rel.coverUrl} alt={rel.title} />
+                    </div>
+                    <div className="card-body" style={{ padding: '14px 16px' }}>
+                      <p className="card-meta" style={{ marginBottom: '4px' }}>
+                        Guide #{rel.number}
+                        {rel.hasVideo ? ' · Video' : ''}
+                      </p>
+                      <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--ink-primary)', lineHeight: 1.3 }}>
+                        {rel.title}
+                      </h3>
+                    </div>
+                  </a>
+                ))}
               </div>
             </section>
           )}
@@ -265,7 +345,12 @@ export default function BlogDetail({ params }) {
             }}
           >
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-              <a href="/configurator" className="btn btn-primary">
+              <a
+                href={`/configurator?model=${encodeURIComponent(
+                  post.recommendedModel || 'luxury-shed'
+                )}&size=${encodeURIComponent(post.spec?.sizeId || '10x12')}`}
+                className="btn btn-primary"
+              >
                 Configure This Build
               </a>
               <a href="/quote" className="btn btn-outline">

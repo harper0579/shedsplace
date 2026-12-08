@@ -179,10 +179,23 @@ export default function Quote() {
                 <p style={{ fontWeight: 600, margin: '0 0 4px' }}>
                   Request received for {confirmation.name}
                 </p>
-                <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>
+                <p style={{ margin: '0 0 12px', color: 'var(--ink-secondary)' }}>
                   {confirmation.product} · {confirmation.location}. Reply queued for{' '}
                   {confirmation.email}.
                 </p>
+                <a
+                  href={`/configurator${
+                    PRODUCTS.find((p) => p.name === confirmation.product)
+                      ? `?model=${encodeURIComponent(
+                          PRODUCTS.find((p) => p.name === confirmation.product).id
+                        )}`
+                      : ''
+                  }`}
+                  className="btn btn-primary"
+                  style={{ padding: '8px 14px', fontSize: '13px' }}
+                >
+                  Configure &amp; Pay 30% Deposit Online →
+                </a>
               </div>
             )}
           </form>

@@ -126,10 +126,17 @@ test('blogs manifest provides 108 guides with topic-matched covers and videos on
   assert.equal(VIDEO_BY_NUMBER[16], '/blog%20video/blog-017-garbage-box.mp4');
   assert.equal(COVER_BY_NUMBER[23], '/img/055-image_20261202_131054.webp');
   assert.equal(VIDEO_BY_NUMBER[23], '/blog%20video/core-garden-studio.mp4');
+  assert.equal(COVER_BY_NUMBER[38], '/094-image_20261202_134528.webp');
   assert.equal(COVER_BY_NUMBER[48], '/img/074-image_20261202_134301.webp');
   assert.equal(VIDEO_BY_NUMBER[48], '/blog%20video/blog-047-ice-fishing-shack.mp4');
+  assert.equal(COVER_BY_NUMBER[68], '/092-image_20261202_134525_1.webp');
+  assert.equal(COVER_BY_NUMBER[74], '/108-image_20261202_134642_1.webp');
+  assert.equal(COVER_BY_NUMBER[83], '/126-image_20261202_134838.webp');
+  assert.equal(COVER_BY_NUMBER[93], '/115-image_20261202_134835.webp');
+  assert.equal(COVER_BY_NUMBER[98], '/132-image_20261202_134909_1.webp');
   assert.equal(COVER_BY_NUMBER[102], '/img/135-image_20261202_134910_1.webp');
   assert.equal(VIDEO_BY_NUMBER[102], '/blog%20video/blog-101-lakeside-boathouse.mp4');
+  assert.equal(COVER_BY_NUMBER[105], '/131-image_20261202_134909.webp');
   assert.equal(COVER_BY_NUMBER[108], '/img/143-image_20261202_134919.webp');
   assert.equal(VIDEO_BY_NUMBER[108], '/blog%20video/blog-108-the-legacy.mp4');
 
@@ -138,4 +145,21 @@ test('blogs manifest provides 108 guides with topic-matched covers and videos on
   assert.equal(sample.hasVideo, true);
   assert.equal(sample.video, '/blog%20video/blog-017-garbage-box.mp4');
   assert.equal(sample.coverUrl, '/img/054-image_20261202_130946.webp');
+  assert.equal(sample.recommendedModel, 'garbage-box');
+  assert.equal(sample.related.length, 3);
+  assert.ok(!sample.blurb.includes('Black shed + cedar trim, built in our shop in Quispamsis'));
+
+  const g2 = getArticle('blog-002-10-m2-permit-rule-know-before-you-build');
+  assert.notEqual(g2.blurb, sample.blurb);
+  assert.ok(g2.spec?.footprint);
+
+  const g13 = getArticle('blog-013-heat-pump-shields-18-inch-airflow-clearance-matters');
+  assert.equal(g13.recommendedModel, 'heat-pump-shield');
+
+  const shieldBom = getBuilderLists({ sizeId: '8x10', productId: 'heat-pump-shield' });
+  assert.ok(shieldBom.materials.some((m) => m.item.includes('airflow louver slats')));
+  assert.ok(shieldBom.cuts.some((c) => c.item.includes('18" clearance envelope')));
+
+  const garbageBom = getBuilderLists({ sizeId: '8x10', productId: 'garbage-box' });
+  assert.ok(garbageBom.materials.some((m) => m.item.includes('Bear-resistant')));
 });

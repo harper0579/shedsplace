@@ -11,6 +11,7 @@ import {
   LOOKBOOK_EDITIONS,
   formatCAD,
 } from '../lib/catalog';
+import { videoBlogCount } from '../lib/blogs';
 
 const STEPS = [
   {
@@ -441,7 +442,7 @@ export default function Home() {
             <div style={{ position: 'relative', minHeight: '300px', background: '#0b0b0d' }}>
               <video
                 src="/assets/aistudio/image_20261202_133936__1__4ffa379c.mp4"
-                poster="/img/img-u7533771074423557842-3.jpg"
+                poster="/img/055-image_20261202_131054.webp"
                 muted
                 loop
                 autoPlay
@@ -462,7 +463,7 @@ export default function Home() {
                 justifyContent: 'center',
               }}
             >
-              <p className="kicker">108 Field Guides · 57 Build Videos</p>
+              <p className="kicker">108 Field Guides · {videoBlogCount} Build Videos</p>
               <h2 className="section-title" style={{ marginBottom: '12px' }}>
                 Plain-spoken guides before you build
               </h2>

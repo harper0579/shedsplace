@@ -26,6 +26,7 @@ export async function POST(req) {
   const errors = [];
   const {
     size,
+    productId = '',
     base,
     options,
     delivery,
@@ -98,6 +99,7 @@ export async function POST(req) {
   );
   const { materials, cuts } = getBuilderLists({
     sizeId: size,
+    productId: typeof productId === 'string' ? productId : '',
     selectedOptionIds: safeOptionIds,
   });
 

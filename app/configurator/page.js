@@ -79,6 +79,7 @@ export default function Configurator() {
 
   const { materials, cuts } = getBuilderLists({
     sizeId: apiSizeKey,
+    productId: selectedProduct.id,
     selectedOptionIds,
   });
 
@@ -96,6 +97,18 @@ export default function Configurator() {
     } catch {
       setCopiedKey('');
     }
+  };
+
+  const handleDownloadText = (filename, text) => {
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   };
 
   const handleSubmitOrder = async (e) => {
@@ -122,6 +135,7 @@ export default function Configurator() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           size: apiSizeKey,
+          productId: selectedProduct.id,
           base: basePrice,
           options: optionsTotal,
           delivery: deliveryObj.price,
@@ -635,29 +649,48 @@ export default function Configurator() {
                           </button>
                         </div>
 
-                        <button
-                          type="button"
-                          className="btn btn-outline"
-                          style={{ minHeight: '34px', padding: '0 12px', fontSize: '12px' }}
-                          onClick={() =>
-                            handleCopyText(
-                              dispatchTab,
-                              dispatchTab === 'hardware'
-                                ? receipt.dispatch.hardwareStoreText
-                                : dispatchTab === 'builder'
-                                ? receipt.dispatch.builderCutSheetText
-                                : receipt.dispatch.ownerEmailBody
-                            )
-                          }
-                        >
-                          {copiedKey === dispatchTab
-                            ? 'Copied!'
-                            : dispatchTab === 'hardware'
-                            ? 'Copy for Hardware Store'
-                            : dispatchTab === 'builder'
-                            ? 'Copy for Builder'
-                            : 'Copy Full Email'}
-                        </button>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            className="btn btn-outline"
+                            style={{ minHeight: '34px', padding: '0 12px', fontSize: '12px' }}
+                            onClick={() =>
+                              handleCopyText(
+                                dispatchTab,
+                                dispatchTab === 'hardware'
+                                  ? receipt.dispatch.hardwareStoreText
+                                  : dispatchTab === 'builder'
+                                  ? receipt.dispatch.builderCutSheetText
+                                  : receipt.dispatch.ownerEmailBody
+                              )
+                            }
+                          >
+                            {copiedKey === dispatchTab
+                              ? 'Copied!'
+                              : dispatchTab === 'hardware'
+                              ? 'Copy Hardware List'
+                              : dispatchTab === 'builder'
+                              ? 'Copy Cut List'
+                              : 'Copy Email'}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-dark"
+                            style={{ minHeight: '34px', padding: '0 12px', fontSize: '12px' }}
+                            onClick={() =>
+                              handleDownloadText(
+                                `${receipt.orderNo}-${dispatchTab}-list.txt`,
+                                dispatchTab === 'hardware'
+                                  ? receipt.dispatch.hardwareStoreText
+                                  : dispatchTab === 'builder'
+                                  ? receipt.dispatch.builderCutSheetText
+                                  : receipt.dispatch.ownerEmailBody
+                              )
+                            }
+                          >
+                            Download .txt
+                          </button>
+                        </div>
                       </div>
 
                       <pre
