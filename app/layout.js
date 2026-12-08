@@ -1,30 +1,43 @@
+import { Outfit, DM_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
+import SiteHeader from '../components/SiteHeader';
+import SiteFooter from '../components/SiteFooter';
+
+const outfit = Outfit({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-display',
+});
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-body',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-mono',
+});
+
 export const metadata = {
   metadataBase: new URL('https://placedsheds.vercel.app'),
-  title: 'PLACED OUTDOOR: Built in our shop. Placed in one day.',
-  description: 'Black shed + cedar trim. Quispamsis, Saint John, Southern NB. $4,499-$9,999 CAD + HST. placedsheds.vercel.app'
+  title: 'PLACED OUTDOOR — Built in our shop. Placed in one day.',
+  description:
+    'Black shed + cedar trim. Shop-built in Quispamsis, placed in one day across Saint John and Southern NB. $4,499–$9,999 CAD + HST.',
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${outfit.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
+    >
       <body>
-        <header className="site-header">
-          <a className="brand" href="/">PLACED OUTDOOR</a>
-          <nav>
-            <a href="/catalog">Catalog</a>
-            <a href="/configurator">Configurator</a>
-            <a href="/blog">Blog (50+ Videos)</a>
-            <a href="/portal">Portal</a>
-            <a href="/quote">Quote</a>
-          </nav>
-        </header>
-        <main className="site-main">
-          {children}
-        </main>
-        <footer className="site-footer">
-          PLACED OUTDOOR — Built in our shop. Placed in one day. Quispamsis, Saint John, Southern NB. $4,499 to $9,999 CAD + HST.
-        </footer>
+        <SiteHeader />
+        <main className="site-main">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );

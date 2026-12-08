@@ -1,37 +1,169 @@
+'use client';
 export const dynamic = 'force-dynamic';
-const PRODUCTS = [
-  { name: 'Luxury Shed 10x12', base: 5999, img: '/img/img-u7533771074423557842-1.webp', desc: 'Black shed, cedar trim. Storage, office, or workshop.' },
-  { name: 'Luxury Shed 12x16', base: 7999, img: '/img/img-u7533771074423557842-4.webp', desc: 'Bigger footprint, same black and cedar finish.' },
-  { name: '18x10 Full Station', base: 9999, img: '/img/image_20261130_002903.webp', desc: 'Full station layout. This is the 18x10.' },
-  { name: 'Heat Pump Cover', base: 4499, img: '/img/img-u7533771074423557842-2.webp', desc: 'Protects the unit, matches the shed.' },
-  { name: 'Generator Box', base: 4999, img: '/img/img-u7533771074423557842-5.webp', desc: 'Ventilated, quiet, cedar trim.' },
-  { name: 'Garbage Box', base: 4499, img: '/img/image_20261130_002904.webp', desc: 'Keeps bins out of sight, animals out.' }
-];
+
+import { useState } from 'react';
+import { PRODUCTS, SIZES, formatCAD } from '../../lib/catalog';
+
+const CATALOG_TABS = ['All', 'Luxury Sheds', 'Enclosures & Boxes'];
 
 export default function Catalog() {
+  const [activeTab, setActiveTab] = useState('All');
+
+  const visibleProducts =
+    activeTab === 'All'
+      ? PRODUCTS
+      : PRODUCTS.filter((p) => p.category === activeTab);
+
   return (
-    <div>
-      <section>
-        <h1 style={{ fontSize: '40px', margin: '0 0 8px' }}>Catalog</h1>
-        <p style={{ color: '#555', margin: '0 0 20px' }}>$4,499 to $9,999 CAD + HST. 15% NB HST. 30% pre-tax deposit. Cash or Interac E-Transfer only. Black shed, cedar trim on everything.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
-          {PRODUCTS.map((p) => (
-            <article key={p.name} style={{ border: '1px solid #eee', borderRadius: '16px', overflow: 'hidden' }}>
-              <img src={p.img} alt={p.name} style={{ width: '100%', height: '200px', objectFit: 'cover', display: 'block' }} />
-              <div style={{ padding: '16px' }}>
-                <h3 style={{ margin: '0 0 6px' }}>{p.name}</h3>
-                <p style={{ color: '#555', fontSize: '14px', margin: '0 0 10px' }}>{p.desc}</p>
-                <p style={{ fontWeight: 800, margin: '0 0 12px' }}>From ${p.base.toLocaleString('en-CA')} CAD + HST</p>
-                <a href="/configurator" style={{ display: 'block', textAlign: 'center', background: '#111', color: '#fff', padding: '11px', borderRadius: '999px', fontWeight: 700, textDecoration: 'none' }}>Configure this one</a>
+    <div className="page-band">
+      <div className="container">
+        <div className="page-header-block">
+          <p className="kicker">Quispamsis Shop Lineup</p>
+          <h1 className="page-title">Shed &amp; Enclosure Catalog</h1>
+          <p className="page-lead">
+            Every structure is shop-built in matte black with Western Red Cedar
+            trim. Priced transparently in CAD + 15% NB HST with a 30% pre-tax
+            deposit.
+          </p>
+        </div>
+
+        <div className="filter-bar">
+          <div className="segmented-group" role="tablist" aria-label="Filter catalog">
+            {CATALOG_TABS.map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab}
+                data-active={activeTab === tab ? 'true' : 'false'}
+                className="seg-btn"
+                onClick={() => setActiveTab(tab)}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+          <span className="kicker-muted" style={{ margin: 0 }}>
+            Showing {visibleProducts.length} of {PRODUCTS.length} builds
+          </span>
+        </div>
+
+        <div className="grid-3" style={{ marginBottom: '64px' }}>
+          {visibleProducts.map((p) => (
+            <article key={p.id} className="card">
+              <div className="card-media">
+                <img src={p.img} alt={p.name} />
+              </div>
+              <div className="card-body">
+                <p className="card-meta">{p.category}</p>
+                <h2 className="card-title">{p.name}</h2>
+                <p className="card-copy">{p.desc}</p>
+                <p
+                  style={{
+                    fontSize: '12px',
+                    color: 'var(--ink-muted)',
+                    margin: '0 0 14px',
+                  }}
+                >
+                  {p.specs}
+                </p>
+                <div className="card-footer-row">
+                  <span className="price-tag">
+                    {p.priceRange
+                      ? `${p.priceRange} + HST`
+                      : `From ${formatCAD(p.base)} + HST`}
+                  </span>
+                  <a
+                    href={`/configurator?model=${encodeURIComponent(
+                      p.id
+                    )}&size=${encodeURIComponent(p.defaultSize)}`}
+                    className="btn btn-dark"
+                    style={{ minHeight: '36px', padding: '0 14px', fontSize: '13px' }}
+                  >
+                    Configure
+                  </a>
+                </div>
               </div>
             </article>
           ))}
         </div>
-        <div style={{ background: '#F6F1E9', borderRadius: '16px', padding: '20px', marginTop: '20px' }}>
-          <h2 style={{ margin: '0 0 8px' }}>Also built to order</h2>
-          <p style={{ color: '#555', margin: 0 }}>Dog houses, firewood storage, sauna, RV porch, outdoor kitchen. If it sits in the yard and needs to look right, we build it. Use the configurator and put it in notes.</p>
+
+        {/* Specification & Size Pricing Matrix */}
+        <div style={{ marginBottom: '48px' }}>
+          <p className="kicker">Locked Pricing Matrix</p>
+          <h2 className="section-title" style={{ marginBottom: '16px' }}>
+            Luxury Shed footprints &amp; structural specifications
+          </h2>
+          <div className="spec-table-wrap">
+            <table className="spec-table">
+              <thead>
+                <tr>
+                  <th>Footprint</th>
+                  <th>Area</th>
+                  <th>Framing &amp; Snow Load</th>
+                  <th>Base Price (CAD)</th>
+                  <th>30% Pre-Tax Deposit</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SIZES.map((s) => (
+                  <tr key={s.id}>
+                    <td style={{ fontWeight: 600 }}>{s.label}</td>
+                    <td className="font-mono">{s.footprint}</td>
+                    <td>16&quot; O.C. · 4:12 steel pitch · 42 PSF</td>
+                    <td className="font-mono" style={{ fontWeight: 600 }}>
+                      {formatCAD(s.base)} + HST
+                    </td>
+                    <td className="font-mono">{formatCAD(s.base * 0.3, 2)}</td>
+                    <td>
+                      <a
+                        href={`/configurator?model=luxury-shed&size=${encodeURIComponent(
+                          s.id
+                        )}`}
+                        style={{
+                          color: 'var(--cedar-hover)',
+                          fontWeight: 600,
+                          textDecoration: 'none',
+                        }}
+                      >
+                        Configure →
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </section>
+
+        <div
+          style={{
+            background: 'var(--bg-surface)',
+            border: '1px solid var(--border-hairline)',
+            borderRadius: 'var(--radius-md)',
+            padding: '28px 32px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '20px',
+          }}
+        >
+          <div>
+            <h3 style={{ margin: '0 0 6px', fontSize: '20px', fontWeight: 600 }}>
+              Need a custom sauna, dog villa, firewood shed, or camp annex?
+            </h3>
+            <p style={{ margin: 0, color: 'var(--ink-secondary)', fontSize: '15px' }}>
+              If it belongs in a Southern New Brunswick yard with black siding and
+              cedar trim, we frame it in our Quispamsis shop.
+            </p>
+          </div>
+          <a href="/quote" className="btn btn-primary">
+            Request Custom Build
+          </a>
+        </div>
+      </div>
     </div>
   );
 }

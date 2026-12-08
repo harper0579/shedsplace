@@ -1,131 +1,486 @@
 'use client';
 export const dynamic = 'force-dynamic';
+
 import { useState } from 'react';
-const PRODUCTS = [
-  { name: 'Luxury Shed 10x12', base: 5999, img: '/img/img-u7533771074423557842-1.webp', desc: 'Black shed, cedar trim. Storage, office, or workshop.' },
-  { name: 'Luxury Shed 12x16', base: 7999, img: '/img/img-u7533771074423557842-4.webp', desc: 'Bigger footprint, same black and cedar finish.' },
-  { name: '18x10 Full Station', base: 9999, img: '/img/image_20261130_002903.webp', desc: 'Full station layout. No 10x16 text, this is the 18x10.' },
-  { name: 'Heat Pump Cover', base: 4499, img: '/img/img-u7533771074423557842-2.webp', desc: 'Protects the unit, matches the shed.' },
-  { name: 'Generator Box', base: 4999, img: '/img/img-u7533771074423557842-5.webp', desc: 'Ventilated, quiet, cedar trim.' },
-  { name: 'Garbage Box', base: 4499, img: '/img/image_20261130_002904.webp', desc: 'Keeps bins out of sight, animals out.' }
+import { calcQuote } from '../lib/pricing';
+import {
+  PRODUCTS,
+  SIZES,
+  BUILD_OPTIONS,
+  DELIVERY_ZONES,
+  formatCAD,
+} from '../lib/catalog';
+
+const STEPS = [
+  {
+    num: '01',
+    title: 'Configure your build',
+    desc: 'Pick footprint, cedar door style, insulation, electrical, and delivery zone with exact CAD + HST math.',
+  },
+  {
+    num: '02',
+    title: 'Lock your build week',
+    desc: 'A 30% pre-tax deposit via Cash or Interac E-Transfer reserves materials and your Quispamsis shop slot.',
+  },
+  {
+    num: '03',
+    title: 'Shop fabrication',
+    desc: 'Framed 16" O.C. indoors with a 4:12 steel roof pitch and kiln-dried Western Red Cedar trim.',
+  },
+  {
+    num: '04',
+    title: 'Placed in one day',
+    desc: 'Delivered and levelled onto your gravel pad in a single day across Quispamsis, Saint John, and Southern NB.',
+  },
 ];
-const OPTIONS = [
-  { name: 'Insulation + interior finish', price: 899 },
-  { name: 'Electrical package', price: 749 },
-  { name: 'Double doors', price: 349 },
-  { name: 'Ramp', price: 199 }
-];
+
 export default function Home() {
-  const [selected, setSelected] = useState(PRODUCTS[0]);
-  const [checked, setChecked] = useState([]);
-  const [delivery, setDelivery] = useState(199);
+  const [selectedProduct, setSelectedProduct] = useState(PRODUCTS[0]);
+  const [selectedSizeId, setSelectedSizeId] = useState(PRODUCTS[0].defaultSize);
+  const [selectedOptionIds, setSelectedOptionIds] = useState([]);
+  const [deliveryId, setDeliveryId] = useState(DELIVERY_ZONES[0].id);
   const [qty, setQty] = useState(1);
-  const optionsTotal = checked.reduce((sum, n) => sum + (OPTIONS.find((o) => o.name === n)?.price || 0), 0);
-  const subtotal = (selected.base + optionsTotal + delivery) * qty;
-  const total = subtotal * 1.15;
-  const deposit = subtotal * 0.30;
-  const balance = total - deposit;
-  const fmt = (n) => '$' + Math.round(n).toLocaleString('en-CA');
-  const toggle = (n) => { if (checked.includes(n)) { setChecked(checked.filter((c) => c !== n)); } else { setChecked([...checked, n]); } };
+
+  const isLuxuryProduct = selectedProduct.category === 'Luxury Sheds';
+  const activeSizeObj = SIZES.find((s) => s.id === selectedSizeId) || SIZES[1];
+  const basePrice = isLuxuryProduct ? activeSizeObj.base : selectedProduct.base;
+
+  const optionsTotal = selectedOptionIds.reduce((sum, id) => {
+    const opt = BUILD_OPTIONS.find((o) => o.id === id);
+    return sum + (opt ? opt.price : 0);
+  }, 0);
+
+  const deliveryObj =
+    DELIVERY_ZONES.find((z) => z.id === deliveryId) || DELIVERY_ZONES[0];
+
+  const quote = calcQuote({
+    base: basePrice,
+    options: optionsTotal,
+    delivery: deliveryObj.price,
+    qty,
+  });
+
+  const handleSelectProduct = (product) => {
+    setSelectedProduct(product);
+    setSelectedSizeId(product.defaultSize);
+    const el = document.getElementById('calculator');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const toggleOption = (id) => {
+    setSelectedOptionIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const configuratorHref = `/configurator?model=${encodeURIComponent(
+    selectedProduct.id
+  )}&size=${encodeURIComponent(selectedSizeId)}`;
+
   return (
-    <div style={{ fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif', color: '#111', background: '#fff' }}>
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', borderBottom: '1px solid #eee', position: 'sticky', top: 0, background: '#fff', zIndex: 10 }}>
-        <img src="/logos/placed-black-logo.png" alt="PLACED OUTDOOR" style={{ height: '44px', width: 'auto' }} />
-        <nav style={{ display: 'flex', gap: '16px', fontWeight: 600 }}>
-          <a href="/catalog" style={{ color: '#111', textDecoration: 'none' }}>Catalog</a>
-          <a href="/configurator" style={{ color: '#111', textDecoration: 'none' }}>Configurator</a>
-          <a href="/blog" style={{ color: '#111', textDecoration: 'none' }}>Blog (50+ Videos)</a>
-          <a href="/quote" style={{ color: '#111', textDecoration: 'none' }}>Quote</a>
-        </nav>
-      </header>
-      <section style={{ position: 'relative', minHeight: '520px', display: 'flex', alignItems: 'flex-end', overflow: 'hidden' }}>
-        <img src="/img/image_20261130_002905.webp" alt="Placed shed in yard" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.72) 78%, rgba(0,0,0,0.85) 100%)' }} />
-        <div style={{ position: 'relative', padding: '48px 20px', maxWidth: '980px', color: '#fff' }}>
-          <p style={{ letterSpacing: '2px', fontSize: '12px', fontWeight: 800, margin: '0 0 10px' }}>QUISPAMSIS | SAINT JOHN | SOUTHERN NB</p>
-          <h1 style={{ fontSize: '52px', lineHeight: '1.02', margin: '0 0 12px' }}>Built in our shop.<br />Placed in one day.</h1>
-          <p style={{ fontSize: '18px', maxWidth: '640px', margin: '0 0 18px' }}>Black shed, cedar trim. Built in New Brunswick. No lot sheds, no RTO games.</p>
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            <a href="/configurator" style={{ background: '#C68B4E', color: '#111', padding: '14px 20px', borderRadius: '999px', fontWeight: 800, textDecoration: 'none' }}>Build your custom order</a>
-            <a href="/catalog" style={{ background: '#fff', color: '#111', padding: '14px 20px', borderRadius: '999px', fontWeight: 800, textDecoration: 'none' }}>See catalog</a>
+    <div>
+      {/* 1. Architectural Hero */}
+      <section className="hero-section">
+        <img
+          src="/img/image_20261130_002903.webp"
+          alt="PLACED OUTDOOR black shed with Western Red Cedar trim in a Southern New Brunswick yard"
+          className="hero-bg-img"
+        />
+        <div className="hero-scrim" />
+        <div className="hero-inner">
+          <p className="kicker" style={{ color: 'var(--cedar-light)' }}>
+            Quispamsis · Saint John · Southern New Brunswick
+          </p>
+          <h1 className="hero-title">
+            Built in our shop. Placed in one day.
+          </h1>
+          <p className="hero-sub">
+            Signature matte black siding and kiln-dried Western Red Cedar trim.
+            Framed indoors for Bay of Fundy snow loads—never dealer-lot surplus,
+            never rent-to-own markups.
+          </p>
+          <div className="hero-actions">
+            <a href="/configurator" className="btn btn-primary">
+              Build Custom Order
+            </a>
+            <a href="/catalog" className="btn btn-outline-light">
+              Explore Catalog
+            </a>
           </div>
-          <p style={{ margin: '18px 0 0', fontWeight: 700 }}>$4,499 to $9,999 CAD + HST | 15% NB HST | 30% pre-tax deposit | Cash or Interac E-Transfer only</p>
+          <div className="hero-meta-strip">
+            <span className="hero-meta-item">
+              <strong>$4,499 – $9,999</strong> CAD + 15% NB HST
+            </span>
+            <span className="hero-meta-item">
+              <strong>30% pre-tax deposit</strong> locks your build week
+            </span>
+            <span className="hero-meta-item">
+              <strong>42 PSF</strong> Bay of Fundy snow-load framing
+            </span>
+            <span className="hero-meta-item">
+              <strong>Cash or Interac E-Transfer</strong> only
+            </span>
+          </div>
         </div>
       </section>
-      <section style={{ padding: '32px 20px', maxWidth: '1100px', margin: '0 auto' }}>
-        <h2 style={{ fontSize: '32px', margin: '0 0 6px' }}>What we build</h2>
-        <p style={{ margin: '0 0 18px', color: '#555' }}>Same finish on everything. Black, cedar, built to sit right in the yard.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
-          {PRODUCTS.map((p) => (
-            <article key={p.name} style={{ border: '1px solid #eee', borderRadius: '16px', overflow: 'hidden', background: '#fff' }}>
-              <img src={p.img} alt={p.name} style={{ width: '100%', height: '200px', objectFit: 'cover', display: 'block' }} />
-              <div style={{ padding: '16px' }}>
-                <h3 style={{ margin: '0 0 6px', fontSize: '19px' }}>{p.name}</h3>
-                <p style={{ margin: '0 0 10px', color: '#555', fontSize: '14px' }}>{p.desc}</p>
-                <p style={{ margin: '0 0 12px', fontWeight: 800 }}>From {fmt(p.base)} CAD + HST</p>
-                <button onClick={() => { setSelected(p); document.getElementById('calculator')?.scrollIntoView({ behavior: 'smooth' }); }} style={{ width: '100%', padding: '11px', borderRadius: '999px', border: '1px solid #111', background: '#111', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>Price this one</button>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section id="calculator" style={{ padding: '28px 20px', background: '#111', color: '#fff' }}>
-        <div style={{ maxWidth: '1100px', margin: '0 auto', display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '20px' }}>
-          <div>
-            <h2 style={{ fontSize: '30px', margin: '0 0 8px' }}>Pricing calculator</h2>
-            <p style={{ color: '#ccc', margin: '0 0 16px' }}>Subtotal = (Base + Options + Delivery) x Qty. Total = Subtotal x 1.15. Deposit = Subtotal x 0.30 pre-tax.</p>
-            <label style={{ display: 'block', marginBottom: '12px', fontWeight: 700 }}>Product</label>
-            <select value={selected.name} onChange={(e) => setSelected(PRODUCTS.find((p) => p.name === e.target.value) || PRODUCTS[0])} style={{ width: '100%', padding: '12px', borderRadius: '10px', marginBottom: '14px' }}>
-              {PRODUCTS.map((p) => (<option key={p.name} value={p.name}>{p.name} - {fmt(p.base)}</option>))}
-            </select>
-            <p style={{ fontWeight: 700, margin: '0 0 8px' }}>Options</p>
-            {OPTIONS.map((o) => (
-              <label key={o.name} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '10px 0', borderBottom: '1px solid #333', cursor: 'pointer' }}>
-                <span><input type="checkbox" checked={checked.includes(o.name)} onChange={() => toggle(o.name)} style={{ marginRight: '8px' }} />{o.name}</span>
-                <span>+ {fmt(o.price)}</span>
-              </label>
+
+      {/* 2. Architectural Lineup */}
+      <section className="section-light">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <p className="kicker">Signature Lineup</p>
+              <h2 className="section-title">What we build in Quispamsis</h2>
+              <p className="section-desc">
+                One disciplined architectural finish across every footprint:
+                deep obsidian black siding paired with warm Western Red Cedar
+                trim.
+              </p>
+            </div>
+            <a href="/catalog" className="btn btn-outline">
+              Full Specifications
+            </a>
+          </div>
+
+          <div className="grid-3">
+            {PRODUCTS.map((product) => (
+              <article key={product.id} className="card">
+                <div className="card-media">
+                  <img src={product.img} alt={product.name} />
+                </div>
+                <div className="card-body">
+                  <p className="card-meta">{product.category}</p>
+                  <h3 className="card-title">{product.name}</h3>
+                  <p className="card-copy">{product.desc}</p>
+                  <div className="card-footer-row">
+                    <span className="price-tag">
+                      {product.priceRange
+                        ? `${product.priceRange} + HST`
+                        : `From ${formatCAD(product.base)} + HST`}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-dark"
+                      style={{ minHeight: '36px', padding: '0 14px', fontSize: '13px' }}
+                      onClick={() => handleSelectProduct(product)}
+                    >
+                      Price this build
+                    </button>
+                  </div>
+                </div>
+              </article>
             ))}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '14px' }}>
-              <label>Delivery<br /><select value={delivery} onChange={(e) => setDelivery(Number(e.target.value))} style={{ width: '100%', padding: '11px', borderRadius: '10px', marginTop: '6px' }}><option value={199}>Local - $199</option><option value={349}>Southern NB - $349</option><option value={499}>Further - $499</option></select></label>
-              <label>Qty<br /><input type="number" min={1} max={5} value={qty} onChange={(e) => setQty(Number(e.target.value) || 1)} style={{ width: '100%', padding: '11px', borderRadius: '10px', marginTop: '6px' }} /></label>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Studio Pricing Workbench (Obsidian Band) */}
+      <section id="calculator" className="section-obsidian dark-panel">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <p className="kicker" style={{ color: 'var(--cedar-light)' }}>
+                Transparent CAD Pricing
+              </p>
+              <h2 className="section-title" style={{ color: '#ffffff' }}>
+                Live studio pricing calculator
+              </h2>
+              <p className="section-desc">
+                Exact New Brunswick math: Subtotal = (Base + Options + Delivery) ×
+                Qty. HST = 15%. Deposit = 30% pre-tax.
+              </p>
             </div>
           </div>
-          <div style={{ background: '#fff', color: '#111', borderRadius: '16px', padding: '20px', height: 'fit-content' }}>
-            <h3 style={{ margin: '0 0 12px' }}>Your quote</h3>
-            <img src={selected.img} alt={selected.name} style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '10px', marginBottom: '12px' }} />
-            <p style={{ fontWeight: 800, margin: '0 0 4px' }}>{selected.name}</p>
-            <p style={{ margin: '0 0 14px', color: '#555', fontSize: '14px' }}>{selected.desc}</p>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #eee' }}><span>Base + Options + Delivery</span><span>{fmt(selected.base + optionsTotal + delivery)}</span></div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #eee' }}><span>Subtotal x {qty}</span><span>{fmt(subtotal)}</span></div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #eee' }}><span>Total with 15% HST</span><span>{fmt(total)}</span></div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #eee', fontWeight: 800 }}><span>Deposit due now (30% pre-tax)</span><span>{fmt(deposit)}</span></div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', fontWeight: 800 }}><span>Balance on placement</span><span>{fmt(balance)}</span></div>
-            <p style={{ fontSize: '13px', color: '#555' }}>Cash or Interac E-Transfer only. Exact to the cent in the configurator.</p>
-            <a href="/configurator" style={{ display: 'block', textAlign: 'center', background: '#C68B4E', color: '#111', padding: '13px', borderRadius: '999px', fontWeight: 800, textDecoration: 'none' }}>Continue in configurator</a>
+
+          <div className="split-2">
+            <div className="ledger-card-dark">
+              <div style={{ display: 'grid', gridTemplateColumns: isLuxuryProduct ? '1fr 1fr' : '1fr', gap: '16px', marginBottom: '20px' }}>
+                <div>
+                  <label htmlFor="home-product-select" className="field-label">
+                    Model
+                  </label>
+                  <select
+                    id="home-product-select"
+                    className="select-control"
+                    value={selectedProduct.id}
+                    onChange={(e) => {
+                      const next =
+                        PRODUCTS.find((p) => p.id === e.target.value) || PRODUCTS[0];
+                      setSelectedProduct(next);
+                      setSelectedSizeId(next.defaultSize);
+                    }}
+                  >
+                    {PRODUCTS.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {isLuxuryProduct && (
+                  <div>
+                    <label htmlFor="home-size-select" className="field-label">
+                      Footprint &amp; Base Price
+                    </label>
+                    <select
+                      id="home-size-select"
+                      className="select-control"
+                      value={selectedSizeId}
+                      onChange={(e) => setSelectedSizeId(e.target.value)}
+                    >
+                      {SIZES.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.label} — {formatCAD(s.base)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              <p className="field-label" style={{ marginBottom: '10px' }}>
+                Build &amp; Site Options
+              </p>
+              <div style={{ marginBottom: '20px' }}>
+                {BUILD_OPTIONS.map((opt) => {
+                  const checked = selectedOptionIds.includes(opt.id);
+                  return (
+                    <label
+                      key={opt.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '12px',
+                        padding: '11px 0',
+                        borderBottom: '1px solid var(--border-dark)',
+                        cursor: 'pointer',
+                        fontSize: '14px',
+                      }}
+                    >
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleOption(opt.id)}
+                          style={{ width: '16px', height: '16px', accentColor: 'var(--cedar)' }}
+                        />
+                        <span>{opt.name}</span>
+                      </span>
+                      <span className="font-mono" style={{ color: 'var(--cedar-light)' }}>
+                        +{formatCAD(opt.price)}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px', gap: '16px' }}>
+                <div>
+                  <label htmlFor="home-delivery-select" className="field-label">
+                    Delivery Zone
+                  </label>
+                  <select
+                    id="home-delivery-select"
+                    className="select-control"
+                    value={deliveryId}
+                    onChange={(e) => setDeliveryId(e.target.value)}
+                  >
+                    {DELIVERY_ZONES.map((z) => (
+                      <option key={z.id} value={z.id}>
+                        {z.label} — {formatCAD(z.price)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="home-qty-input" className="field-label">
+                    Quantity
+                  </label>
+                  <input
+                    id="home-qty-input"
+                    type="number"
+                    min={1}
+                    max={5}
+                    className="input-control font-mono"
+                    value={qty}
+                    onChange={(e) =>
+                      setQty(Math.max(1, Math.min(5, Number(e.target.value) || 1)))
+                    }
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="ledger-card">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '18px' }}>
+                <img
+                  src={selectedProduct.img}
+                  alt={selectedProduct.name}
+                  style={{
+                    width: '84px',
+                    height: '64px',
+                    objectFit: 'cover',
+                    borderRadius: 'var(--radius-sm)',
+                    flexShrink: 0,
+                  }}
+                />
+                <div>
+                  <p className="kicker-muted" style={{ margin: '0 0 2px' }}>
+                    {isLuxuryProduct ? activeSizeObj.footprint : 'Shop-Built Enclosure'}
+                  </p>
+                  <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 600 }}>
+                    {isLuxuryProduct ? activeSizeObj.label : selectedProduct.name}
+                  </h3>
+                </div>
+              </div>
+
+              <div className="ledger-row">
+                <span>Base build</span>
+                <span className="font-mono">{formatCAD(basePrice, 2)}</span>
+              </div>
+              <div className="ledger-row">
+                <span>Selected options ({selectedOptionIds.length})</span>
+                <span className="font-mono">{formatCAD(optionsTotal, 2)}</span>
+              </div>
+              <div className="ledger-row">
+                <span>Delivery ({deliveryObj.label.split(' ')[0]})</span>
+                <span className="font-mono">{formatCAD(deliveryObj.price, 2)}</span>
+              </div>
+              <div className="ledger-row">
+                <span>Subtotal (× {qty})</span>
+                <span className="font-mono">{formatCAD(quote.subtotal, 2)}</span>
+              </div>
+              <div className="ledger-row">
+                <span>15% NB HST</span>
+                <span className="font-mono">{formatCAD(quote.hst, 2)}</span>
+              </div>
+              <div className="ledger-row ledger-row-total">
+                <span>Total CAD</span>
+                <span className="font-mono">{formatCAD(quote.total, 2)}</span>
+              </div>
+              <div className="ledger-row" style={{ color: 'var(--cedar-hover)', fontWeight: 600 }}>
+                <span>Deposit due to lock build (30% pre-tax)</span>
+                <span className="font-mono">{formatCAD(quote.deposit, 2)}</span>
+              </div>
+              <div className="ledger-row" style={{ borderBottom: 'none', fontWeight: 600 }}>
+                <span>Balance due on placement</span>
+                <span className="font-mono">{formatCAD(quote.balance, 2)}</span>
+              </div>
+
+              <p style={{ fontSize: '12px', color: 'var(--ink-muted)', margin: '12px 0 18px' }}>
+                Cash or Interac E-Transfer only. No financing or rent-to-own markups.
+              </p>
+
+              <a
+                href={configuratorHref}
+                className="btn btn-primary"
+                style={{ width: '100%' }}
+              >
+                Open in Full Configurator &amp; Cut List
+              </a>
+            </div>
           </div>
         </div>
       </section>
-      <section style={{ padding: '32px 20px', maxWidth: '1100px', margin: '0 auto' }}>
-        <h2 style={{ fontSize: '30px', margin: '0 0 16px' }}>How it works</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '14px' }}>
-          <div style={{ border: '1px solid #eee', borderRadius: '14px', padding: '16px' }}><div style={{ fontSize: '28px', fontWeight: 900 }}>01</div><h3>Pick options</h3><p style={{ color: '#555' }}>Size, doors, finish, delivery. See the real price as you pick.</p></div>
-          <div style={{ border: '1px solid #eee', borderRadius: '14px', padding: '16px' }}><div style={{ fontSize: '28px', fontWeight: 900 }}>02</div><h3>Place order</h3><p style={{ color: '#555' }}>30% deposit pre-tax locks the build slot.</p></div>
-          <div style={{ border: '1px solid #eee', borderRadius: '14px', padding: '16px' }}><div style={{ fontSize: '28px', fontWeight: 900 }}>03</div><h3>We build</h3><p style={{ color: '#555' }}>You get a material list and cut list to send to the builder.</p></div>
-          <div style={{ border: '1px solid #eee', borderRadius: '14px', padding: '16px' }}><div style={{ fontSize: '28px', fontWeight: 900 }}>04</div><h3>Placed in one day</h3><p style={{ color: '#555' }}>Built in our shop, placed in one day. Balance on placement.</p></div>
-        </div>
-      </section>
-      <section style={{ padding: '0 20px 32px', maxWidth: '1100px', margin: '0 auto' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-          <div style={{ borderRadius: '16px', overflow: 'hidden' }}><img src="/img/img-u7533771074423557842-3.jpg" alt="Placed detail" style={{ width: '100%', height: '260px', objectFit: 'cover', display: 'block' }} /></div>
-          <div style={{ background: '#F6F1E9', borderRadius: '16px', padding: '22px' }}>
-            <h2 style={{ margin: '0 0 8px' }}>108 guides, not lot talk</h2>
-            <p style={{ color: '#555', margin: '0 0 14px' }}>Permits, snow loads, 10 m2 rule, dealer lot math, foundations. Read before you build.</p>
-            <a href="/blog" style={{ background: '#111', color: '#fff', padding: '12px 18px', borderRadius: '999px', fontWeight: 800, textDecoration: 'none', display: 'inline-block' }}>Browse all 108 guides</a>
-            <p style={{ marginTop: '18px', fontWeight: 700 }}>Locations: Quispamsis, Saint John, Southern NB.</p>
+
+      {/* 4. Process & Field Guides Spotlight */}
+      <section className="section-light">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <p className="kicker">How It Works</p>
+              <h2 className="section-title">From our Quispamsis shop to your yard</h2>
+            </div>
+          </div>
+
+          <div className="grid-4" style={{ marginBottom: '64px' }}>
+            {STEPS.map((step) => (
+              <div
+                key={step.num}
+                style={{
+                  padding: '24px',
+                  background: '#ffffff',
+                  border: '1px solid var(--border-hairline)',
+                  borderRadius: 'var(--radius-md)',
+                }}
+              >
+                <div
+                  className="font-mono"
+                  style={{
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    color: 'var(--cedar)',
+                    marginBottom: '12px',
+                  }}
+                >
+                  {step.num}
+                </div>
+                <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 600 }}>
+                  {step.title}
+                </h3>
+                <p style={{ margin: 0, fontSize: '14px', color: 'var(--ink-secondary)' }}>
+                  {step.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div
+            className="split-equal"
+            style={{
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-hairline)',
+              borderRadius: 'var(--radius-lg)',
+              overflow: 'hidden',
+            }}
+          >
+            <div style={{ position: 'relative', minHeight: '300px', background: '#0b0b0d' }}>
+              <video
+                src="/assets/aistudio/image_20261202_133936__1__4ffa379c.mp4"
+                poster="/img/img-u7533771074423557842-3.jpg"
+                muted
+                loop
+                autoPlay
+                playsInline
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                }}
+              />
+            </div>
+            <div
+              style={{
+                padding: '36px 32px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+              }}
+            >
+              <p className="kicker">108 Field Guides · 57 Build Videos</p>
+              <h2 className="section-title" style={{ marginBottom: '12px' }}>
+                Plain-spoken guides before you build
+              </h2>
+              <p style={{ color: 'var(--ink-secondary)', margin: '0 0 24px', fontSize: '15px' }}>
+                Permits under the 10 m² rule, Bay of Fundy 4:12 snow loads, gravel
+                pad prep, heat pump clearance, and dealer lot math—with video
+                walkthroughs attached directly to the guides.
+              </p>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                <a href="/blog" className="btn btn-dark">
+                  Browse All 108 Guides
+                </a>
+                <a href="/quote" className="btn btn-outline">
+                  Ask a Site Question
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
-      <footer style={{ borderTop: '1px solid #eee', padding: '20px', textAlign: 'center', color: '#666', fontSize: '13px' }}>PLACED OUTDOOR - Built in our shop. Placed in one day. $4,499 to $9,999 CAD + HST.</footer>
     </div>
   );
 }

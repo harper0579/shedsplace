@@ -1,27 +1,215 @@
 'use client';
 export const dynamic = 'force-dynamic';
+
 import { useState } from 'react';
+import { PRODUCTS } from '../../lib/catalog';
+
 export default function Quote() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [product, setProduct] = useState('Luxury Shed 10x12 - $5,999');
-  const [msg, setMsg] = useState('');
-  const [sent, setSent] = useState(false);
+  const [location, setLocation] = useState('Quispamsis');
+  const [product, setProduct] = useState(PRODUCTS[0].name);
+  const [message, setMessage] = useState('');
+
+  const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState([]);
+  const [confirmation, setConfirmation] = useState(null);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setErrors([]);
+    setSubmitting(true);
+
+    try {
+      const res = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, location, product, message }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setErrors(data.errors || ['Please check your form details.']);
+        setSubmitting(false);
+        return;
+      }
+      setConfirmation(data.lead);
+      setMessage('');
+    } catch {
+      setErrors(['Network error sending quote request. Please try again.']);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <div>
-      <section style={{ maxWidth: '720px', margin: '0 auto' }}>
-        <h1 style={{ fontSize: '40px', margin: '0 0 8px' }}>Get a quote</h1>
-        <p style={{ color: '#555' }}>$4,499 to $9,999 CAD + HST. 15% NB HST. 30% pre-tax deposit. Cash or Interac E-Transfer only.</p>
-        <div style={{ display: 'grid', gap: '12px', marginTop: '18px' }}>
-          <input placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} style={{ padding: '12px', borderRadius: '10px', border: '1px solid #ddd' }} />
-          <input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} style={{ padding: '12px', borderRadius: '10px', border: '1px solid #ddd' }} />
-          <select value={product} onChange={(e) => setProduct(e.target.value)} style={{ padding: '12px', borderRadius: '10px' }}><option>Luxury Shed 10x12 - $5,999</option><option>Luxury Shed 12x16 - $7,999</option><option>18x10 Full Station - $9,999</option><option>Heat Pump Cover - $4,499</option><option>Generator Box - $4,999</option><option>Garbage Box - $4,499</option></select>
-          <textarea placeholder="Site, access, pad, delivery town" value={msg} onChange={(e) => setMsg(e.target.value)} style={{ padding: '12px', borderRadius: '10px', border: '1px solid #ddd', minHeight: '100px' }} />
-          <button onClick={() => setSent(true)} style={{ padding: '14px', borderRadius: '999px', background: '#C68B4E', border: 'none', fontWeight: 800, cursor: 'pointer' }}>Request quote</button>
-          {sent && (<p style={{ background: '#F6F1E9', padding: '14px', borderRadius: '12px' }}>Thanks {name || 'there'} - quote request saved in this preview for {product}. We will reply to {email || 'your email'}.</p>)}
+    <div className="page-band">
+      <div className="container" style={{ maxWidth: '860px' }}>
+        <div className="page-header-block">
+          <p className="kicker">Direct Shop Inquiry</p>
+          <h1 className="page-title">Request a Site &amp; Build Quote</h1>
+          <p className="page-lead">
+            Luxury Sheds $4,499 – $9,999 CAD + 15% NB HST. Enclosures $799 –
+            $2,499 CAD + HST. 30% pre-tax deposit via Cash or Interac
+            E-Transfer only.
+          </p>
         </div>
-        <p style={{ marginTop: '16px', color: '#555' }}>Locations: Quispamsis, Saint John, Southern NB.</p>
-      </section>
+
+        <div className="split-2">
+          <form onSubmit={handleSubmit} noValidate className="ledger-card">
+            <div style={{ marginBottom: '14px' }}>
+              <label htmlFor="quote-name" className="field-label">
+                Full Name
+              </label>
+              <input
+                id="quote-name"
+                type="text"
+                className="input-control"
+                placeholder="Jordan Leblanc"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+
+            <div style={{ marginBottom: '14px' }}>
+              <label htmlFor="quote-email" className="field-label">
+                Email Address
+              </label>
+              <input
+                id="quote-email"
+                type="email"
+                className="input-control"
+                placeholder="jordan@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '14px' }}>
+              <div>
+                <label htmlFor="quote-product" className="field-label">
+                  Build Interest
+                </label>
+                <select
+                  id="quote-product"
+                  className="select-control"
+                  value={product}
+                  onChange={(e) => setProduct(e.target.value)}
+                >
+                  {PRODUCTS.map((p) => (
+                    <option key={p.id} value={p.name}>
+                      {p.name}
+                    </option>
+                  ))}
+                  <option value="Custom Build (Sauna / Coop / Studio)">
+                    Custom Build (Sauna / Coop / Studio)
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="quote-location" className="field-label">
+                  Location
+                </label>
+                <select
+                  id="quote-location"
+                  className="select-control"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                >
+                  <option value="Quispamsis">Quispamsis</option>
+                  <option value="Rothesay">Rothesay</option>
+                  <option value="Saint John">Saint John</option>
+                  <option value="Grand Bay-Westfield">Grand Bay-Westfield</option>
+                  <option value="Southern NB">Other Southern NB</option>
+                </select>
+              </div>
+            </div>
+
+            <div style={{ marginBottom: '18px' }}>
+              <label htmlFor="quote-msg" className="field-label">
+                Site Details, Pad Status &amp; Questions
+              </label>
+              <textarea
+                id="quote-msg"
+                className="textarea-control"
+                placeholder="Tell us your target footprint, whether a gravel pad is ready, and any access clearances..."
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+              />
+            </div>
+
+            {errors.length > 0 && (
+              <div
+                role="alert"
+                style={{
+                  padding: '12px 14px',
+                  marginBottom: '14px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: '#fef2f2',
+                  border: '1px solid #fecaca',
+                  color: '#991b1b',
+                  fontSize: '14px',
+                }}
+              >
+                {errors.join(' ')}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="btn btn-primary"
+              style={{ width: '100%' }}
+            >
+              {submitting ? 'Submitting Request...' : 'Send Quote Request'}
+            </button>
+
+            {confirmation && (
+              <div
+                role="status"
+                style={{
+                  marginTop: '18px',
+                  padding: '16px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--cedar)',
+                  fontSize: '14px',
+                }}
+              >
+                <p style={{ fontWeight: 600, margin: '0 0 4px' }}>
+                  Request received for {confirmation.name}
+                </p>
+                <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>
+                  {confirmation.product} · {confirmation.location}. Reply queued for{' '}
+                  {confirmation.email}.
+                </p>
+              </div>
+            )}
+          </form>
+
+          <aside style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div className="ledger-card-dark">
+              <p className="kicker" style={{ color: 'var(--cedar-light)' }}>
+                Shop Standards
+              </p>
+              <h2 style={{ margin: '0 0 12px', fontSize: '20px', fontWeight: 600 }}>
+                Built in our shop. Placed in one day.
+              </h2>
+              <p style={{ margin: '0 0 14px', fontSize: '14px', color: 'var(--ink-on-dark-muted)' }}>
+                Serving Quispamsis, Saint John, and Southern New Brunswick with
+                black siding, Western Red Cedar trim, and 42 PSF Fundy snow-load
+                framing.
+              </p>
+              <a
+                href="/configurator"
+                className="btn btn-outline-light"
+                style={{ width: '100%' }}
+              >
+                Build Exact Spec in Configurator
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
     </div>
   );
 }
