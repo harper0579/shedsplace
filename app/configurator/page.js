@@ -29,54 +29,9 @@ import {
   decodeDesignCode,
 } from '../../lib/configurator-data';
 
-const STEPS = [
-  { id: 0, label: '1. Size' },
-  { id: 1, label: '2. Roof' },
-  { id: 2, label: '3. Doors & Windows' },
-  { id: 3, label: '4. Colors' },
-  { id: 4, label: '5. Add-ons' },
-  { id: 5, label: '6. Review' },
-];
-
-function RoofThumb({ styleId }) {
-  return (
-    <svg
-      width="56"
-      height="34"
-      viewBox="0 0 64 38"
-      fill="none"
-      aria-hidden="true"
-      style={{ flexShrink: 0 }}
-    >
-      <rect x="12" y="18" width="40" height="17" stroke="currentColor" strokeWidth="1.6" />
-      {styleId === 'gable' && (
-        <polygon points="8,18 32,4 56,18" stroke="currentColor" strokeWidth="1.8" fill="none" />
-      )}
-      {styleId === 'saltbox' && (
-        <polygon points="8,18 22,4 56,18" stroke="currentColor" strokeWidth="1.8" fill="none" />
-      )}
-      {styleId === 'leanto' && (
-        <polygon points="8,18 54,6 56,18" stroke="currentColor" strokeWidth="1.8" fill="none" />
-      )}
-      {styleId === 'gambrel' && (
-        <polygon
-          points="8,18 14,9 32,4 50,9 56,18"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          fill="none"
-        />
-      )}
-      {styleId === 'hip' && (
-        <path d="M8,18 L20,7 L44,7 L56,18 M20,7 L32,18 M44,7 L32,18" stroke="currentColor" strokeWidth="1.6" fill="none" />
-      )}
-    </svg>
-  );
-}
-
-export default function ConfiguratorPage() {
+export default function BuildShedConfigurator() {
   const [config, setConfig] = useState(() => getConfiguratorDefaults('luxury-shed', '10x12'));
-  const [step, setStep] = useState(0);
-  const [maxVisited, setMaxVisited] = useState(0);
+  const [activeTab, setActiveTab] = useState(1); // 1 to 6 steps
 
   // 3D Stage visual toggles
   const [isNight, setIsNight] = useState(false);
@@ -84,14 +39,15 @@ export default function ConfiguratorPage() {
   const [showDims, setShowDims] = useState(true);
   const [isInside, setIsInside] = useState(false);
 
-  // Saved designs + toast + spec print modal
+  // Saved designs + toast + print modal
   const [savedDesigns, setSavedDesigns] = useState([]);
-  const [showSavedDrawer, setShowSavedDrawer] = useState(false);
+  const [showSavedModal, setShowSavedModal] = useState(false);
   const [designNameInput, setDesignNameInput] = useState('');
   const [toastMsg, setToastMsg] = useState('');
   const [printOpen, setPrintOpen] = useState(false);
 
-  // Checkout state
+  // Checkout modal
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerLocation, setCustomerLocation] = useState('Quispamsis, NB');
@@ -101,16 +57,14 @@ export default function ConfiguratorPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsgs, setErrorMsgs] = useState([]);
   const [receipt, setReceipt] = useState(null);
-  const [dispatchTab, setDispatchTab] = useState('hardware');
 
   const showToast = (msg) => {
     setToastMsg(msg);
     setTimeout(() => {
       setToastMsg((prev) => (prev === msg ? '' : prev));
-    }, 2600);
+    }, 2800);
   };
 
-  // Read URL query params (?code= or ?model=&size=) and load saved designs on mount
   useEffect(() => {
     try {
       const raw = localStorage.getItem('placed_designs_v1');
@@ -119,12 +73,14 @@ export default function ConfiguratorPage() {
         if (Array.isArray(parsed)) setSavedDesigns(parsed);
       }
     } catch {
-      // ignore invalid storage
+      // ignore
     }
 
     if (typeof window !== 'undefined') {
       const sp = new URLSearchParams(window.location.search);
       const code = sp.get('code');
+      const modelParam = sp.get('model');
+      const sizeParam = sp.get('size');
       if (code) {
         const decoded = decodeDesignCode(code);
         if (decoded) {
@@ -132,10 +88,8 @@ export default function ConfiguratorPage() {
           return;
         }
       }
-      const model = sp.get('model');
-      const size = sp.get('size');
-      if (model || size) {
-        setConfig(getConfiguratorDefaults(model || 'luxury-shed', size || ''));
+      if (modelParam || sizeParam) {
+        setConfig(getConfiguratorDefaults(modelParam || 'luxury-shed', sizeParam || '10x12'));
       }
     }
   }, []);
@@ -153,7 +107,6 @@ export default function ConfiguratorPage() {
 
   const activeProduct = totals.product;
   const isSmallBox = activeProduct.category === 'Enclosures & Boxes';
-  const isFullStation = config.productId === 'full-station';
 
   const roofObj = ROOF_STYLES.find((r) => r.id === config.roofStyle) || ROOF_STYLES[0];
   const roofMatObj = ROOF_MATERIALS.find((m) => m.id === config.roofMat) || ROOF_MATERIALS[0];
@@ -163,108 +116,39 @@ export default function ConfiguratorPage() {
   const roofColorObj = ROOF_SWATCHES.find((c) => c.id === config.roofColor) || ROOF_SWATCHES[0];
   const trimObj = TRIM_SWATCHES.find((c) => c.id === config.trimColor) || TRIM_SWATCHES[0];
 
-  const goToStep = (nextStep) => {
-    const clamped = Math.max(0, Math.min(STEPS.length - 1, nextStep));
-    setStep(clamped);
-    setShowSavedDrawer(false);
-    setMaxVisited((prev) => Math.max(prev, clamped));
-  };
-
-  const handleSelectModel = (modelId) => {
-    const defaults = getConfiguratorDefaults(modelId, '');
-    setConfig((prev) => ({
-      ...defaults,
-      deliveryId: prev.deliveryId,
-      qty: prev.qty,
-      sidingColor: prev.sidingColor,
-      roofColor: prev.roofColor,
-      trimColor: prev.trimColor,
-    }));
-  };
-
-  const handleSelectSize = (sizeId) => {
-    setConfig((prev) => ({ ...prev, sizeId }));
-  };
-
-  const handleFoundationChange = (foundId) => {
-    setConfig((prev) => ({ ...prev, foundation: foundId }));
-  };
-
-  const toggleAddon = (addonId) => {
-    setConfig((prev) => {
-      const exists = prev.addons.includes(addonId);
-      const nextAddons = exists
-        ? prev.addons.filter((id) => id !== addonId)
-        : [...prev.addons, addonId];
-      return { ...prev, addons: nextAddons };
-    });
-  };
-
   const persistSaved = (list) => {
     setSavedDesigns(list);
     try {
       localStorage.setItem('placed_designs_v1', JSON.stringify(list));
     } catch {
-      // ignore storage quota
+      // ignore
     }
   };
 
-  const handleSaveDesign = () => {
+  const handleSaveBuild = () => {
     const label =
       designNameInput.trim() ||
-      `${totals.productLabel} · ${sidingObj.name.split(' ')[0]}`;
+      `${totals.productLabel} · ${sidingObj.name}`;
     const entry = {
       id: `des-${Date.now()}`,
       name: label,
       code: designCode,
       total: totals.quote.total,
-      summary: `${dims.width}×${dims.depth} ft · ${roofObj.name} ${config.pitch}:12`,
-      starred: false,
+      summary: `${dims.width}' W × ${dims.depth}' D · ${roofObj.name}`,
       savedAt: new Date().toISOString().slice(0, 10),
     };
     persistSaved([entry, ...savedDesigns]);
     setDesignNameInput('');
-    showToast(`Saved "${label}"`);
+    showToast(`Saved "${label}" to My Projects`);
   };
 
-  const handleLoadDesign = (entry) => {
+  const handleLoadBuild = (entry) => {
     const decoded = decodeDesignCode(entry.code);
     if (decoded) {
       setConfig(decoded);
-      setShowSavedDrawer(false);
+      setShowSavedModal(false);
       showToast(`Loaded "${entry.name}"`);
     }
-  };
-
-  const handleToggleStar = (id) => {
-    persistSaved(
-      savedDesigns.map((d) => (d.id === id ? { ...d, starred: !d.starred } : d))
-    );
-  };
-
-  const handleDeleteDesign = (id) => {
-    persistSaved(savedDesigns.filter((d) => d.id !== id));
-  };
-
-  const handleCopyText = async (text, label = 'Copied to clipboard') => {
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast(label);
-    } catch {
-      showToast('Copy failed — select and copy text manually');
-    }
-  };
-
-  const handleDownloadTxt = (filename, content) => {
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
   };
 
   const handleCheckoutSubmit = async (e) => {
@@ -278,7 +162,7 @@ export default function ConfiguratorPage() {
     }
     if (!agreedToPrice) {
       clientErrors.push(
-        'Please confirm the total CAD price and 30% upfront deposit terms.'
+        'Please confirm agreement to the total price and deposit terms.'
       );
     }
     if (clientErrors.length) {
@@ -289,11 +173,13 @@ export default function ConfiguratorPage() {
     setSubmitting(true);
     try {
       const combinedNotes = [
+        `Model: ${totals.productLabel}`,
         `Roof: ${roofObj.name} (${config.pitch}:12, ${roofMatObj.name})`,
         `Entry: ${doorObj.name}`,
         `Windows: ${config.windows} (${config.winPlace})`,
-        `Palette: ${sidingObj.name} siding / ${roofColorObj.name} roof / ${trimObj.name} trim`,
+        `Palette: Siding(${sidingObj.name}) / Roof(${roofColorObj.name}) / Trim(${trimObj.name})`,
         `Foundation: ${foundObj.name}`,
+        `Add-ons: ${(config.addons || []).join(', ') || 'None'}`,
         `Design Code: ${designCode}`,
         notes.trim(),
       ]
@@ -329,7 +215,7 @@ export default function ConfiguratorPage() {
         setErrorMsgs(
           Array.isArray(data.errors) && data.errors.length
             ? data.errors
-            : ['Could not lock build order. Please check your details and try again.']
+            : ['Could not lock build order. Please verify details and try again.']
         );
         return;
       }
@@ -353,7 +239,7 @@ export default function ConfiguratorPage() {
         notes: combinedNotes,
         createdAt: new Date().toISOString().slice(0, 10),
         setupTargetDate: data.setupTargetDate,
-        status: 'Build Active — 30% Deposit Paid & Hardware Dispatched',
+        status: 'Build Active — 30% Deposit Locked',
       };
 
       try {
@@ -366,1143 +252,983 @@ export default function ConfiguratorPage() {
         ].slice(0, 25);
         localStorage.setItem('placed_orders_v1', JSON.stringify(nextOrders));
       } catch {
-        // ignore storage quota errors
+        // ignore
       }
 
-      setReceipt({
-        ...orderRecord,
-        emailStatus: data.email?.status || '',
-      });
-      showToast(`Build ${data.orderNo} confirmed!`);
+      setReceipt(orderRecord);
+      showToast(`Order ${data.orderNo} successfully locked!`);
     } catch {
-      setErrorMsgs(['Network error submitting build order. Please try again.']);
+      setErrorMsgs(['Network error locking build order. Please try again.']);
     } finally {
       setSubmitting(false);
     }
   };
 
-  const visibleAddons = EXTRA_3D_ADDONS.filter(
-    (item) => !item.fullStationOnly || isFullStation
-  );
+  const upgradesCost = totals.optionsTotal;
 
   return (
-    <div
-      className="cfg-workspace"
-      data-testid="configurator-workspace"
-      data-step={step}
-      data-model={config.productId}
-      data-size={config.sizeId}
-    >
-      {/* Top Configurator Toolbar */}
-      <header className="cfg-toolbar" aria-label="3D configurator navigation">
-        <div className="cfg-toolbar-title">
-          <div className="cfg-toolbar-mark" aria-hidden="true">
-            P
-          </div>
-          <div>
-            <div className="cfg-toolbar-name">PLACED 3D CAD STUDIO</div>
-            <div className="cfg-toolbar-sub">
-              Quispamsis Shop-Built · 42 PSF Snow Load
-            </div>
-          </div>
-        </div>
-
-        <nav className="cfg-steps-nav" aria-label="Configurator steps">
-          {STEPS.map((s) => {
-            const isActive = !showSavedDrawer && step === s.id;
-            const isDone = maxVisited > s.id || (step > s.id && !showSavedDrawer);
-            return (
+    <div className="bs-app" data-testid="buildshed-app">
+      {/* Configurator Step Tabs Bar */}
+      <div style={{ background: '#ffffff', borderBottom: '1px solid #e2e8f0', padding: '10px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span style={{ fontSize: '13px', fontWeight: 700, color: '#1a202c', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+            Full Build Studio:
+          </span>
+          <div className="cfg-steps-nav" style={{ background: '#f8fafc', padding: '2px', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', gap: '4px' }}>
+            {[
+              { id: 1, label: '1. Model & Size' },
+              { id: 2, label: '2. Roof & Pitch' },
+              { id: 3, label: '3. Doors & Windows' },
+              { id: 4, label: '4. Colors & Finish' },
+              { id: 5, label: '5. Foundation & Add-ons' },
+              { id: 6, label: '6. Review & Checkout' },
+            ].map((st) => (
               <button
-                key={s.id}
+                key={st.id}
                 type="button"
-                onClick={() => goToStep(s.id)}
-                aria-current={isActive ? 'step' : undefined}
-                className={`cfg-step-tab${isActive ? ' active' : ''}${
-                  isDone ? ' done' : ''
-                }`}
+                className={`cfg-step-tab${activeTab === st.id ? ' active' : ''}`}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '6px',
+                  border: 'none',
+                  background: activeTab === st.id ? '#12241d' : 'transparent',
+                  color: activeTab === st.id ? '#ffffff' : '#4a5568',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+                onClick={() => setActiveTab(st.id)}
               >
-                {s.label}
+                {st.label}
               </button>
-            );
-          })}
-        </nav>
-
-        <div className="cfg-toolbar-actions">
+            ))}
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: '8px' }}>
           <button
             type="button"
-            onClick={() => setShowSavedDrawer((prev) => !prev)}
-            aria-expanded={showSavedDrawer}
-            className="cfg-btn-outline"
+            className="bs-btn-export"
+            onClick={() => setShowSavedModal(true)}
           >
-            Saved ({savedDesigns.length})
+            📂 Saved ({savedDesigns.length})
           </button>
           <button
             type="button"
-            onClick={handleSaveDesign}
-            className="cfg-btn-cedar"
+            className="bs-btn-export"
+            onClick={() => setPrintOpen(true)}
           >
-            Save Design
+            🖨️ Spec Sheet
           </button>
         </div>
-      </header>
+      </div>
 
-      {/* Main Split Workspace: Left Controls + Right Interactive 3D Canvas */}
-      <div className="cfg-split">
-        <aside className="cfg-panel" aria-label="Structure specifications">
-          <div className="cfg-pane-body">
-            {showSavedDrawer ? (
-              <div>
-                <p className="cfg-kicker">Local Design Vault</p>
-                <h1 className="cfg-pane-title">Saved Builds ({savedDesigns.length})</h1>
-                <p className="cfg-pane-sub">
-                  Name your current configuration, compare builds, or share a design code.
+      {/* Main Split: Left Sidebar Options + Right Interactive 3D Canvas */}
+      <div className="bs-main-split">
+        <aside className="bs-sidebar" aria-label="Full structure options">
+          <div className="bs-sidebar-head">
+            <h2 className="bs-sidebar-title">
+              {activeTab === 1 && '1. Model & Footprint'}
+              {activeTab === 2 && '2. Roof Style & Pitch'}
+              {activeTab === 3 && '3. Doors & Window Glazing'}
+              {activeTab === 4 && '4. Siding, Roof & Trim Colors'}
+              {activeTab === 5 && '5. Foundation & Custom Add-ons'}
+              {activeTab === 6 && '6. Review & Quote Summary'}
+            </h2>
+            <button
+              type="button"
+              className="bs-sidebar-icon"
+              title="Reset configuration defaults"
+              onClick={() => setConfig(getConfiguratorDefaults('luxury-shed', '10x12'))}
+            >
+              ⚙
+            </button>
+          </div>
+          <p className="bs-sidebar-sub">
+            {totals.productLabel} · {dims.width}&apos; W × {dims.depth}&apos; D · Peak {peakFt}&apos; H
+          </p>
+
+          {/* TAB 1: MODEL & SIZE */}
+          {activeTab === 1 && (
+            <div>
+              <div className="bs-control-group">
+                <label className="bs-control-label">Select Model Category</label>
+                <div className="bs-swatch-list">
+                  {PRODUCTS.map((p) => {
+                    const sel = config.productId === p.id;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className={`bs-swatch-row${sel ? ' selected' : ''}`}
+                        onClick={() => {
+                          setConfig((prev) => ({
+                            ...prev,
+                            productId: p.id,
+                            sizeId: p.defaultSize,
+                            windows: p.category === 'Enclosures & Boxes' ? 0 : 2,
+                            roofStyle: p.category === 'Enclosures & Boxes' ? 'leanto' : 'gable',
+                          }));
+                        }}
+                      >
+                        <span className="bs-swatch-box" style={{ background: sel ? '#386641' : '#cbd5e1' }} />
+                        <span className="bs-swatch-name">{p.name}</span>
+                        <span style={{ fontSize: '12px', color: '#64748b' }}>
+                          {p.priceRange || formatCAD(p.base)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {!isSmallBox && (
+                <div className="bs-control-group">
+                  <label className="bs-control-label" htmlFor="bs-size-select">
+                    Footprint &amp; Dimensions
+                  </label>
+                  <div className="bs-select-wrap" style={{ marginBottom: '10px' }}>
+                    <select
+                      id="bs-size-select"
+                      className="bs-select"
+                      value={config.sizeId}
+                      onChange={(e) => setConfig((prev) => ({ ...prev, sizeId: e.target.value }))}
+                    >
+                      {SIZES.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.label} — {formatCAD(s.base)} CAD
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <p style={{ fontSize: '12px', color: '#64748b', margin: 0 }}>
+                    Shop-built in Quispamsis with 16-inch O.C. studs, 42 PSF snow loads, and 14-day delivery.
+                  </p>
+                </div>
+              )}
+
+              <div className="bs-control-group">
+                <label className="bs-control-label">Delivery Zone (Southern NB)</label>
+                <div className="bs-select-wrap">
+                  <select
+                    className="bs-select"
+                    value={config.deliveryId}
+                    onChange={(e) => setConfig((prev) => ({ ...prev, deliveryId: e.target.value }))}
+                  >
+                    {DELIVERY_ZONES.map((z) => (
+                      <option key={z.id} value={z.id}>
+                        {z.label} — {formatCAD(z.price)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ marginTop: '20px' }}>
+                <button
+                  type="button"
+                  className="bs-btn-buy"
+                  style={{ width: '100%', padding: '12px' }}
+                  onClick={() => setActiveTab(2)}
+                >
+                  Next: Roof &amp; Pitch →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: ROOF & PITCH */}
+          {activeTab === 2 && (
+            <div>
+              <div className="bs-control-group">
+                <label className="bs-control-label">Roof Architecture Style</label>
+                <div className="bs-swatch-list">
+                  {ROOF_STYLES.map((r) => {
+                    const sel = config.roofStyle === r.id;
+                    return (
+                      <button
+                        key={r.id}
+                        type="button"
+                        className={`bs-swatch-row${sel ? ' selected' : ''}`}
+                        onClick={() => setConfig((prev) => ({ ...prev, roofStyle: r.id }))}
+                      >
+                        <span className="bs-swatch-icon">🏠</span>
+                        <div style={{ flex: 1, textAlign: 'left' }}>
+                          <span style={{ display: 'block', fontSize: '13.5px', fontWeight: 600 }}>{r.name}</span>
+                          <span style={{ fontSize: '11.5px', color: '#64748b' }}>{r.note}</span>
+                        </div>
+                        <span className="bs-price-pill">
+                          {r.price > 0 ? `+${formatCAD(r.price)}` : 'Included'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="bs-control-group">
+                <label className="bs-control-label">Roof Pitch (Slope)</label>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  {ROOF_PITCHES.map((pt) => {
+                    const sel = config.pitch === pt.id;
+                    return (
+                      <button
+                        key={pt.id}
+                        type="button"
+                        style={{
+                          flex: 1,
+                          padding: '10px',
+                          borderRadius: '8px',
+                          border: sel ? '2px solid #386641' : '1px solid #cbd5e1',
+                          background: sel ? '#f0fdf4' : '#f8fafc',
+                          color: '#1e293b',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                        onClick={() => setConfig((prev) => ({ ...prev, pitch: pt.id }))}
+                      >
+                        {pt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p style={{ fontSize: '12px', color: '#64748b', marginTop: '8px' }}>
+                  {config.pitch === 3 ? 'Low profile architectural pitch' : config.pitch === 4 ? 'Standard robust Bay of Fundy snow pitch' : 'Steep alpine snow shedding pitch'}
                 </p>
+              </div>
 
-                <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+              <div className="bs-control-group">
+                <label className="bs-control-label">Roofing Material &amp; Shingles</label>
+                <div className="bs-swatch-list">
+                  {ROOF_MATERIALS.map((m) => {
+                    const sel = config.roofMat === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        className={`bs-swatch-row${sel ? ' selected' : ''}`}
+                        onClick={() => setConfig((prev) => ({ ...prev, roofMat: m.id }))}
+                      >
+                        <span className="bs-swatch-box" style={{ background: m.isShingle ? '#3a444c' : '#151618' }} />
+                        <div style={{ flex: 1, textAlign: 'left' }}>
+                          <span style={{ display: 'block', fontSize: '13px', fontWeight: 600 }}>{m.name}</span>
+                          <span style={{ fontSize: '11px', color: '#64748b' }}>{m.note}</span>
+                        </div>
+                        <span className="bs-price-pill">
+                          {m.price > 0 ? `+${formatCAD(m.price)}` : 'Included'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', marginTop: '20px' }}>
+                <button
+                  type="button"
+                  className="bs-btn-savebuild"
+                  style={{ flex: 1 }}
+                  onClick={() => setActiveTab(1)}
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  className="bs-btn-buy"
+                  style={{ flex: 2 }}
+                  onClick={() => setActiveTab(3)}
+                >
+                  Next: Doors &amp; Windows →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: DOORS & WINDOWS */}
+          {activeTab === 3 && (
+            <div>
+              <div className="bs-control-group">
+                <label className="bs-control-label">Entry Door Configuration</label>
+                <div className="bs-swatch-list">
+                  {DOOR_CHOICES.map((d) => {
+                    const sel = config.doorChoice === d.id;
+                    return (
+                      <button
+                        key={d.id}
+                        type="button"
+                        className={`bs-swatch-row${sel ? ' selected' : ''}`}
+                        onClick={() => setConfig((prev) => ({ ...prev, doorChoice: d.id }))}
+                      >
+                        <span className="bs-swatch-icon">🚪</span>
+                        <div style={{ flex: 1, textAlign: 'left' }}>
+                          <span style={{ display: 'block', fontSize: '13.5px', fontWeight: 600 }}>{d.name}</span>
+                          <span style={{ fontSize: '11.5px', color: '#64748b' }}>{d.note}</span>
+                        </div>
+                        <span className="bs-price-pill">
+                          {d.price > 0 ? `+${formatCAD(d.price)}` : 'Included'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="bs-control-group">
+                <label className="bs-control-label">Window Glazing Count</label>
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                  {[0, 1, 2, 3].map((cnt) => {
+                    const sel = config.windows === cnt;
+                    return (
+                      <button
+                        key={cnt}
+                        type="button"
+                        style={{
+                          flex: 1,
+                          padding: '10px',
+                          borderRadius: '8px',
+                          border: sel ? '2px solid #386641' : '1px solid #cbd5e1',
+                          background: sel ? '#f0fdf4' : '#f8fafc',
+                          color: '#1e293b',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                        onClick={() => setConfig((prev) => ({ ...prev, windows: cnt }))}
+                      >
+                        {cnt === 0 ? 'None' : `${cnt}× Windows`}
+                      </button>
+                    );
+                  })}
+                </div>
+                {config.windows > 0 && (
+                  <div>
+                    <label className="bs-control-label" style={{ fontSize: '12px', marginTop: '10px' }}>
+                      Placement Wall
+                    </label>
+                    <select
+                      className="bs-select"
+                      value={config.winPlace}
+                      onChange={(e) => setConfig((prev) => ({ ...prev, winPlace: e.target.value }))}
+                    >
+                      <option value="Side">Side Walls</option>
+                      <option value="Front">Front Facade</option>
+                      <option value="Back">Back Wall</option>
+                      <option value="Both sides">Wrap-around Both Sides</option>
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', marginTop: '20px' }}>
+                <button
+                  type="button"
+                  className="bs-btn-savebuild"
+                  style={{ flex: 1 }}
+                  onClick={() => setActiveTab(2)}
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  className="bs-btn-buy"
+                  style={{ flex: 2 }}
+                  onClick={() => setActiveTab(4)}
+                >
+                  Next: Colors &amp; Finish →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: COLORS & FINISH */}
+          {activeTab === 4 && (
+            <div>
+              <div className="bs-control-group">
+                <label className="bs-control-label">Siding Color &amp; Stain Palette</label>
+                <div className="bs-swatch-list">
+                  {SIDING_SWATCHES.map((sw) => {
+                    const sel = config.sidingColor === sw.id;
+                    return (
+                      <button
+                        key={sw.id}
+                        type="button"
+                        className={`bs-swatch-row${sel ? ' selected' : ''}`}
+                        onClick={() => setConfig((prev) => ({ ...prev, sidingColor: sw.id }))}
+                      >
+                        <span className="bs-swatch-box" style={{ background: sw.css }} />
+                        <span className="bs-swatch-name">{sw.name}</span>
+                        {sw.upcharge > 0 && (
+                          <span className="bs-price-pill">+{formatCAD(sw.upcharge)}</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="bs-control-group">
+                <label className="bs-control-label">Roof Metal Color</label>
+                <div className="bs-swatch-list">
+                  {ROOF_SWATCHES.map((sw) => {
+                    const sel = config.roofColor === sw.id;
+                    return (
+                      <button
+                        key={sw.id}
+                        type="button"
+                        className={`bs-swatch-row${sel ? ' selected' : ''}`}
+                        onClick={() => setConfig((prev) => ({ ...prev, roofColor: sw.id }))}
+                      >
+                        <span className="bs-swatch-box" style={{ background: sw.css }} />
+                        <span className="bs-swatch-name">{sw.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="bs-control-group">
+                <label className="bs-control-label">Trim &amp; Corner Accent Color</label>
+                <div className="bs-swatch-list">
+                  {TRIM_SWATCHES.map((sw) => {
+                    const sel = config.trimColor === sw.id;
+                    return (
+                      <button
+                        key={sw.id}
+                        type="button"
+                        className={`bs-swatch-row${sel ? ' selected' : ''}`}
+                        onClick={() => setConfig((prev) => ({ ...prev, trimColor: sw.id }))}
+                      >
+                        <span className="bs-swatch-box" style={{ background: sw.css }} />
+                        <span className="bs-swatch-name">{sw.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', marginTop: '20px' }}>
+                <button
+                  type="button"
+                  className="bs-btn-savebuild"
+                  style={{ flex: 1 }}
+                  onClick={() => setActiveTab(3)}
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  className="bs-btn-buy"
+                  style={{ flex: 2 }}
+                  onClick={() => setActiveTab(5)}
+                >
+                  Next: Foundation &amp; Add-ons →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: FOUNDATION & ADD-ONS */}
+          {activeTab === 5 && (
+            <div>
+              <div className="bs-control-group">
+                <label className="bs-control-label">Foundation Option</label>
+                <div className="bs-swatch-list">
+                  {FOUNDATIONS.map((f) => {
+                    const sel = config.foundation === f.id;
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        className={`bs-swatch-row${sel ? ' selected' : ''}`}
+                        onClick={() => setConfig((prev) => ({ ...prev, foundation: f.id }))}
+                      >
+                        <span className="bs-swatch-icon">🏗️</span>
+                        <div style={{ flex: 1, textAlign: 'left' }}>
+                          <span style={{ display: 'block', fontSize: '13px', fontWeight: 600 }}>{f.name}</span>
+                          <span style={{ fontSize: '11px', color: '#64748b' }}>{f.note}</span>
+                        </div>
+                        <span className="bs-price-pill">
+                          {f.price > 0 ? `+${formatCAD(f.price)}` : 'Included'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="bs-control-group">
+                <label className="bs-control-label">Interior &amp; Exterior Add-ons</label>
+                <div className="bs-swatch-list">
+                  {EXTRA_3D_ADDONS.map((addon) => {
+                    const active = (config.addons || []).includes(addon.id);
+                    return (
+                      <button
+                        key={addon.id}
+                        type="button"
+                        className={`bs-swatch-row${active ? ' selected' : ''}`}
+                        onClick={() => {
+                          setConfig((prev) => {
+                            const cur = prev.addons || [];
+                            const next = cur.includes(addon.id)
+                              ? cur.filter((i) => i !== addon.id)
+                              : [...cur, addon.id];
+                            return { ...prev, addons: next };
+                          });
+                        }}
+                      >
+                        <span className="bs-swatch-box" style={{ background: active ? '#386641' : '#e2e8f0', display: 'grid', placeItems: 'center', color: '#fff', fontSize: '12px' }}>
+                          {active ? '✓' : ''}
+                        </span>
+                        <div style={{ flex: 1, textAlign: 'left' }}>
+                          <span style={{ display: 'block', fontSize: '13px', fontWeight: 600 }}>{addon.name}</span>
+                          <span style={{ fontSize: '11px', color: '#64748b' }}>{addon.note}</span>
+                        </div>
+                        <span className="bs-price-pill">+{formatCAD(addon.price)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', marginTop: '20px' }}>
+                <button
+                  type="button"
+                  className="bs-btn-savebuild"
+                  style={{ flex: 1 }}
+                  onClick={() => setActiveTab(4)}
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  className="bs-btn-buy"
+                  style={{ flex: 2 }}
+                  onClick={() => setActiveTab(6)}
+                >
+                  Next: Review &amp; Checkout →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 6: REVIEW & SUMMARY */}
+          {activeTab === 6 && (
+            <div>
+              <div className="bs-control-group">
+                <label className="bs-control-label">Your Custom Build Summary</label>
+                <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '14px', fontSize: '13px', lineHeight: 1.6 }}>
+                  <div style={{ fontWeight: 700, fontSize: '14px', marginBottom: '6px', color: '#1e293b' }}>
+                    {totals.productLabel} ({dims.width}&apos; W × {dims.depth}&apos; D)
+                  </div>
+                  <div style={{ color: '#475569', marginBottom: '10px' }}>
+                    Roof: {roofObj.name} ({config.pitch}:12, {roofMatObj.name}) · Door: {doorObj.name} · Windows: {config.windows}
+                  </div>
+                  <div style={{ color: '#475569', marginBottom: '10px' }}>
+                    Palette: {sidingObj.name} siding / {roofColorObj.name} roof / {trimObj.name} trim
+                  </div>
+                  <div style={{ color: '#475569', marginBottom: '10px' }}>
+                    Foundation: {foundObj.name}
+                  </div>
+                  {config.addons && config.addons.length > 0 && (
+                    <div style={{ color: '#386641', fontWeight: 600 }}>
+                      Add-ons: {config.addons.map((id) => EXTRA_3D_ADDONS.find((a) => a.id === id)?.name).filter(Boolean).join(', ')}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="bs-control-group">
+                <label className="bs-control-label" htmlFor="bs-save-name">Save to My Projects</label>
+                <div style={{ display: 'flex', gap: '8px' }}>
                   <input
+                    id="bs-save-name"
                     type="text"
-                    className="input-control"
-                    aria-label="Design name"
-                    placeholder="e.g. Lakehouse 12x16 Cedar"
+                    className="bs-input"
+                    placeholder="Name your build..."
                     value={designNameInput}
                     onChange={(e) => setDesignNameInput(e.target.value)}
                   />
                   <button
                     type="button"
-                    className="cfg-btn-cedar"
-                    onClick={handleSaveDesign}
+                    className="bs-btn-savebuild"
+                    onClick={handleSaveBuild}
                   >
-                    Save
-                  </button>
-                </div>
-
-                {savedDesigns.length === 0 ? (
-                  <div className="cfg-summary-box">
-                    <p style={{ margin: 0, fontSize: '13.5px', color: 'var(--ink-secondary)' }}>
-                      No saved builds yet. Configure a shed or enclosure and click Save Design.
-                    </p>
-                  </div>
-                ) : (
-                  savedDesigns.map((entry) => (
-                    <div key={entry.id} className="cfg-saved-item">
-                      <div className="cfg-opt-row" style={{ marginBottom: '4px' }}>
-                        <strong style={{ fontSize: '14px' }}>{entry.name}</strong>
-                        <span className="cfg-opt-price">
-                          {formatCAD(entry.total, 0)} CAD
-                        </span>
-                      </div>
-                      <div className="cfg-opt-note" style={{ marginBottom: '10px' }}>
-                        {entry.summary} · Saved {entry.savedAt}
-                      </div>
-                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                        <button
-                          type="button"
-                          className="cfg-btn-cedar"
-                          style={{ minHeight: '32px', padding: '4px 10px', fontSize: '12px' }}
-                          onClick={() => handleLoadDesign(entry)}
-                        >
-                          Load
-                        </button>
-                        <button
-                          type="button"
-                          className="cfg-btn-outline"
-                          style={{ minHeight: '32px', padding: '4px 10px', fontSize: '12px' }}
-                          aria-label={`Favorite ${entry.name}`}
-                          onClick={() => handleToggleStar(entry.id)}
-                        >
-                          {entry.starred ? '★ Starred' : '☆ Star'}
-                        </button>
-                        <button
-                          type="button"
-                          className="cfg-btn-outline"
-                          style={{ minHeight: '32px', padding: '4px 10px', fontSize: '12px' }}
-                          onClick={() =>
-                            handleCopyText(
-                              `${typeof window !== 'undefined' ? window.location.origin : ''}/configurator?code=${encodeURIComponent(entry.code)}`,
-                              `Share URL copied for "${entry.name}"`
-                            )
-                          }
-                        >
-                          Share Link
-                        </button>
-                        <button
-                          type="button"
-                          className="cfg-btn-outline"
-                          style={{ minHeight: '32px', padding: '4px 10px', fontSize: '12px' }}
-                          aria-label={`Delete ${entry.name}`}
-                          onClick={() => handleDeleteDesign(entry.id)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-                  ))
-                )}
-
-                <div className="cfg-pane-nav">
-                  <button
-                    type="button"
-                    className="cfg-btn-next"
-                    onClick={() => setShowSavedDrawer(false)}
-                  >
-                    Back to Builder
+                    Save Build
                   </button>
                 </div>
               </div>
-            ) : (
-              <>
-                {/* STEP 0: MODEL, SIZE & FOUNDATION */}
-                {step === 0 && (
-                  <div>
-                    <p className="cfg-kicker">Step 1 of 6</p>
-                    <h1 className="cfg-pane-title">Select Structure &amp; Size</h1>
-                    <p className="cfg-pane-sub">
-                      Shop-built in Quispamsis with 16&quot; O.C. SPF framing and 42 PSF Fundy snow load engineering.
-                    </p>
 
-                    <span className="cfg-group-label">Structure Model</span>
-                    <div className="cfg-opt-grid">
-                      {PRODUCTS.map((p) => {
-                        const selected = config.productId === p.id;
-                        return (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => handleSelectModel(p.id)}
-                            aria-pressed={selected}
-                            className={`cfg-opt-card${selected ? ' selected' : ''}`}
-                          >
-                            <div className="cfg-opt-row">
-                              <span className="cfg-opt-name">{p.name}</span>
-                            </div>
-                            <span className="cfg-opt-price">
-                              From {formatCAD(p.base)}
-                            </span>
-                            <span className="cfg-opt-note">{p.subtitle}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <span className="cfg-group-label">Footprint &amp; Wall Height</span>
-                    {isSmallBox ? (
-                      <div className="cfg-summary-box">
-                        <div className="cfg-opt-row">
-                          <span className="cfg-opt-name">{activeProduct.name} Spec Footprint</span>
-                          <span className="cfg-opt-price">
-                            {dims.width}×{dims.depth} ft
-                          </span>
-                        </div>
-                        <p className="cfg-opt-note" style={{ margin: '6px 0 0' }}>
-                          {dims.wallHeight} ft perimeter height · {activeProduct.specs}
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="cfg-opt-grid">
-                        {SIZES.filter((s) =>
-                          activeProduct.availableSizes.includes(s.id)
-                        ).map((s) => {
-                          const selected = config.sizeId === s.id;
-                          const sDims = SIZE_DIMENSIONS[s.id];
-                          return (
-                            <button
-                              key={s.id}
-                              type="button"
-                              onClick={() => handleSelectSize(s.id)}
-                              aria-pressed={selected}
-                              className={`cfg-opt-card${selected ? ' selected' : ''}`}
-                            >
-                              <div className="cfg-opt-row">
-                                <span className="cfg-opt-name">{s.id.replace('-full-station', '').toUpperCase()} ft</span>
-                                <span className="cfg-opt-price">{formatCAD(s.base)}</span>
-                              </div>
-                              <span className="cfg-opt-note">
-                                {s.footprint} · {sDims.wallHeight} ft walls
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    <span className="cfg-group-label">Foundation Base</span>
-                    <div className="cfg-opt-grid single">
-                      {FOUNDATIONS.map((f) => {
-                        const selected = config.foundation === f.id;
-                        return (
-                          <button
-                            key={f.id}
-                            type="button"
-                            onClick={() => handleFoundationChange(f.id)}
-                            aria-pressed={selected}
-                            className={`cfg-opt-card${selected ? ' selected' : ''}`}
-                          >
-                            <div className="cfg-opt-row">
-                              <span className="cfg-opt-name">{f.name}</span>
-                              <span className="cfg-opt-price">
-                                {f.price === 0 ? 'Included' : `+${formatCAD(f.price)}`}
-                              </span>
-                            </div>
-                            <span className="cfg-opt-note">{f.note}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* STEP 1: ROOF STYLE, PITCH & MATERIAL */}
-                {step === 1 && (
-                  <div>
-                    <p className="cfg-kicker">Step 2 of 6</p>
-                    <h1 className="cfg-pane-title">Roof Architecture &amp; Pitch</h1>
-                    <p className="cfg-pane-sub">
-                      Choose your roofline profile, steepness, and weatherproofing cladding.
-                    </p>
-
-                    <span className="cfg-group-label">Roof Profile</span>
-                    <div className="cfg-opt-grid single">
-                      {ROOF_STYLES.map((r) => {
-                        const selected = config.roofStyle === r.id;
-                        return (
-                          <button
-                            key={r.id}
-                            type="button"
-                            onClick={() =>
-                              setConfig((prev) => ({ ...prev, roofStyle: r.id }))
-                            }
-                            aria-pressed={selected}
-                            className={`cfg-opt-card${selected ? ' selected' : ''}`}
-                          >
-                            <div className="cfg-opt-row">
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                <RoofThumb styleId={r.id} />
-                                <div>
-                                  <div className="cfg-opt-name">{r.name}</div>
-                                  <div className="cfg-opt-note">{r.note}</div>
-                                </div>
-                              </div>
-                              <span className="cfg-opt-price">
-                                {r.price === 0 ? 'Included' : `+${formatCAD(r.price)}`}
-                              </span>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <span className="cfg-group-label">Roof Pitch</span>
-                    <div className="cfg-seg-row" role="group" aria-label="Roof pitch">
-                      {ROOF_PITCHES.map((p) => {
-                        const selected = config.pitch === p.id;
-                        return (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() =>
-                              setConfig((prev) => ({ ...prev, pitch: p.id }))
-                            }
-                            aria-pressed={selected}
-                            className={`cfg-seg-btn${selected ? ' selected' : ''}`}
-                          >
-                            {p.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <p className="cfg-swatch-caption">
-                      {ROOF_PITCHES.find((p) => p.id === config.pitch)?.note} · Peak ≈ {peakFt} ft
-                    </p>
-
-                    <span className="cfg-group-label">Roofing Material</span>
-                    <div className="cfg-opt-grid single">
-                      {ROOF_MATERIALS.map((m) => {
-                        const selected = config.roofMat === m.id;
-                        return (
-                          <button
-                            key={m.id}
-                            type="button"
-                            onClick={() =>
-                              setConfig((prev) => ({ ...prev, roofMat: m.id }))
-                            }
-                            aria-pressed={selected}
-                            className={`cfg-opt-card${selected ? ' selected' : ''}`}
-                          >
-                            <div className="cfg-opt-row">
-                              <span className="cfg-opt-name">{m.name}</span>
-                              <span className="cfg-opt-price">
-                                {m.price === 0 ? 'Included' : `+${formatCAD(m.price)}`}
-                              </span>
-                            </div>
-                            <span className="cfg-opt-note">{m.note}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* STEP 2: DOORS & WINDOWS */}
-                {step === 2 && (
-                  <div>
-                    <p className="cfg-kicker">Step 3 of 6</p>
-                    <h1 className="cfg-pane-title">Doors &amp; Glazing</h1>
-                    <p className="cfg-pane-sub">
-                      Configure entry hardware and natural daylight window placement.
-                    </p>
-
-                    <span className="cfg-group-label">Entry Door Hardware</span>
-                    <div className="cfg-opt-grid single">
-                      {DOOR_CHOICES.map((d) => {
-                        const selected = config.doorChoice === d.id;
-                        return (
-                          <button
-                            key={d.id}
-                            type="button"
-                            onClick={() =>
-                              setConfig((prev) => ({ ...prev, doorChoice: d.id }))
-                            }
-                            aria-pressed={selected}
-                            className={`cfg-opt-card${selected ? ' selected' : ''}`}
-                          >
-                            <div className="cfg-opt-row">
-                              <span className="cfg-opt-name">{d.name}</span>
-                              <span className="cfg-opt-price">
-                                {d.price === 0 ? 'Included' : `+${formatCAD(d.price)}`}
-                              </span>
-                            </div>
-                            <span className="cfg-opt-note">{d.note}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <span className="cfg-group-label">Architectural Windows (2×2 ft)</span>
-                    {isSmallBox ? (
-                      <div className="cfg-summary-box">
-                        <p className="cfg-opt-note" style={{ margin: 0 }}>
-                          Compact equipment enclosures use louvered airflow slats instead of glass glazing.
-                        </p>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="cfg-seg-row" role="group" aria-label="Window count">
-                          {[0, 1, 2, 3].map((cnt) => {
-                            const selected = config.windows === cnt;
-                            return (
-                              <button
-                                key={cnt}
-                                type="button"
-                                onClick={() =>
-                                  setConfig((prev) => ({ ...prev, windows: cnt }))
-                                }
-                                aria-pressed={selected}
-                                className={`cfg-seg-btn${selected ? ' selected' : ''}`}
-                              >
-                                {cnt === 0 ? 'None' : `${cnt} Window${cnt > 1 ? 's' : ''}`}
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        <label htmlFor="cfg-win-place" className="cfg-group-label">
-                          Window Wall Placement
-                        </label>
-                        <select
-                          id="cfg-win-place"
-                          className="select-control"
-                          value={config.winPlace}
-                          disabled={config.windows === 0}
-                          onChange={(e) =>
-                            setConfig((prev) => ({ ...prev, winPlace: e.target.value }))
-                          }
-                        >
-                          <option value="Side">Right Side Wall</option>
-                          <option value="Front">Front Entry Elevation</option>
-                          <option value="Back">Back Wall</option>
-                          <option value="Both sides">Both Side Walls</option>
-                        </select>
-                      </>
-                    )}
-                  </div>
-                )}
-
-                {/* STEP 3: COLORS & TRIM PALETTE */}
-                {step === 3 && (
-                  <div>
-                    <p className="cfg-kicker">Step 4 of 6</p>
-                    <h1 className="cfg-pane-title">Exterior Cladding &amp; Trim</h1>
-                    <p className="cfg-pane-sub">
-                      Signature PLACED aesthetic pairs matte obsidian siding with kiln-dried Western Red Cedar.
-                    </p>
-
-                    <span className="cfg-group-label">Exterior Siding Stain</span>
-                    <div className="cfg-swatches">
-                      {SIDING_SWATCHES.map((sw) => {
-                        const selected = config.sidingColor === sw.id;
-                        return (
-                          <button
-                            key={sw.id}
-                            type="button"
-                            aria-label={`Siding ${sw.name}`}
-                            aria-pressed={selected}
-                            onClick={() =>
-                              setConfig((prev) => ({ ...prev, sidingColor: sw.id }))
-                            }
-                            className={`cfg-swatch${selected ? ' selected' : ''}`}
-                            style={{ backgroundColor: sw.css }}
-                          />
-                        );
-                      })}
-                    </div>
-                    <p className="cfg-swatch-caption">
-                      <strong>{sidingObj.name}</strong> ·{' '}
-                      {sidingObj.upcharge === 0
-                        ? 'Included'
-                        : `+${formatCAD(sidingObj.upcharge)}`}
-                    </p>
-
-                    <span className="cfg-group-label">Roof Finish Color</span>
-                    <div className="cfg-swatches">
-                      {ROOF_SWATCHES.map((sw) => {
-                        const selected = config.roofColor === sw.id;
-                        return (
-                          <button
-                            key={sw.id}
-                            type="button"
-                            aria-label={`Roof color ${sw.name}`}
-                            aria-pressed={selected}
-                            onClick={() =>
-                              setConfig((prev) => ({ ...prev, roofColor: sw.id }))
-                            }
-                            className={`cfg-swatch${selected ? ' selected' : ''}`}
-                            style={{ backgroundColor: sw.css }}
-                          />
-                        );
-                      })}
-                    </div>
-                    <p className="cfg-swatch-caption">
-                      <strong>{roofColorObj.name}</strong> · Included
-                    </p>
-
-                    <span className="cfg-group-label">Corner, Fascia &amp; Door Trim</span>
-                    <div className="cfg-swatches">
-                      {TRIM_SWATCHES.map((sw) => {
-                        const selected = config.trimColor === sw.id;
-                        return (
-                          <button
-                            key={sw.id}
-                            type="button"
-                            aria-label={`Trim ${sw.name}`}
-                            aria-pressed={selected}
-                            onClick={() =>
-                              setConfig((prev) => ({ ...prev, trimColor: sw.id }))
-                            }
-                            className={`cfg-swatch${selected ? ' selected' : ''}`}
-                            style={{ backgroundColor: sw.css }}
-                          />
-                        );
-                      })}
-                    </div>
-                    <p className="cfg-swatch-caption">
-                      <strong>{trimObj.name}</strong> · Included
-                    </p>
-                  </div>
-                )}
-
-                {/* STEP 4: ADD-ONS & DELIVERY */}
-                {step === 4 && (
-                  <div>
-                    <p className="cfg-kicker">Step 5 of 6</p>
-                    <h1 className="cfg-pane-title">Interior Kits &amp; Delivery</h1>
-                    <p className="cfg-pane-sub">
-                      Every upgrade renders live inside the 3D cabin — toggle &ldquo;View Inside&rdquo; on the stage to inspect lofts, electrical, and benches.
-                    </p>
-
-                    <span className="cfg-group-label">Shop-Built Add-ons</span>
-                    <div>
-                      {visibleAddons.map((addon) => {
-                        const selected = config.addons.includes(addon.id);
-                        return (
-                          <button
-                            key={addon.id}
-                            type="button"
-                            onClick={() => toggleAddon(addon.id)}
-                            aria-pressed={selected}
-                            className={`cfg-addon-btn${selected ? ' selected' : ''}`}
-                          >
-                            <span className="cfg-addon-check" aria-hidden="true">
-                              {selected ? '✓' : ''}
-                            </span>
-                            <div style={{ flex: 1 }}>
-                              <div className="cfg-opt-row">
-                                <span className="cfg-opt-name">{addon.name}</span>
-                                <span className="cfg-opt-price">
-                                  +{formatCAD(addon.price)}
-                                </span>
-                              </div>
-                              <div className="cfg-opt-note">{addon.note}</div>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <label htmlFor="cfg-delivery-zone" className="cfg-group-label">
-                      Southern NB Placement Zone
-                    </label>
-                    <select
-                      id="cfg-delivery-zone"
-                      className="select-control"
-                      value={config.deliveryId}
-                      onChange={(e) =>
-                        setConfig((prev) => ({ ...prev, deliveryId: e.target.value }))
-                      }
-                    >
-                      {DELIVERY_ZONES.map((z) => (
-                        <option key={z.id} value={z.id}>
-                          {z.label} (+{formatCAD(z.price)})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                {/* STEP 5: REVIEW, SPEC SHEET & 30% DEPOSIT CHECKOUT */}
-                {step === 5 && (
-                  <div>
-                    <p className="cfg-kicker">Step 6 of 6</p>
-                    <h1 className="cfg-pane-title">Review &amp; Start Build</h1>
-                    <p className="cfg-pane-sub">
-                      Lock your 30% upfront deposit to trigger immediate Quispamsis material ordering and 14-day setup scheduling.
-                    </p>
-
-                    <div className="cfg-summary-box">
-                      {totals.breakdown.map((row) => (
-                        <div key={row.label} className="cfg-summary-row">
-                          <span>{row.label}</span>
-                          <span className="font-mono">{formatCAD(row.amount)}</span>
-                        </div>
-                      ))}
-                      <div className="cfg-summary-row">
-                        <span>Delivery ({totals.deliveryLabel})</span>
-                        <span className="font-mono">{formatCAD(totals.deliveryPrice)}</span>
-                      </div>
-                      {totals.qty > 1 && (
-                        <div className="cfg-summary-row">
-                          <span>Quantity</span>
-                          <span className="font-mono">× {totals.qty}</span>
-                        </div>
-                      )}
-                      <div className="cfg-summary-row">
-                        <span>Subtotal CAD</span>
-                        <span className="font-mono">{formatCAD(totals.quote.subtotal, 2)}</span>
-                      </div>
-                      <div className="cfg-summary-row">
-                        <span>15% NB HST</span>
-                        <span className="font-mono">{formatCAD(totals.quote.hst, 2)}</span>
-                      </div>
-                      <div className="cfg-summary-row cfg-summary-total">
-                        <span>Total CAD</span>
-                        <span className="font-mono">{formatCAD(totals.quote.total, 2)}</span>
-                      </div>
-                      <div className="cfg-deposit-banner">
-                        <span>30% Deposit Due Today</span>
-                        <span className="font-mono">{formatCAD(totals.quote.deposit, 2)}</span>
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
-                      <button
-                        type="button"
-                        className="cfg-btn-outline"
-                        style={{ flex: 1 }}
-                        onClick={() =>
-                          handleCopyText(
-                            `${typeof window !== 'undefined' ? window.location.origin : ''}/configurator?code=${encodeURIComponent(designCode)}`,
-                            'Shareable design link copied'
-                          )
-                        }
-                      >
-                        Copy Share Link
-                      </button>
-                      <button
-                        type="button"
-                        className="cfg-btn-outline"
-                        style={{ flex: 1 }}
-                        onClick={() => setPrintOpen(true)}
-                      >
-                        Open Spec Sheet
-                      </button>
-                    </div>
-
-                    {receipt ? (
-                      <div
-                        className="cfg-summary-box"
-                        role="status"
-                        data-testid="order-receipt"
-                        style={{ borderColor: 'var(--cedar)', background: '#fbf7f3' }}
-                      >
-                        <p className="cfg-kicker">Build Confirmed</p>
-                        <h2 className="font-mono" style={{ margin: '0 0 6px', fontSize: '20px' }}>
-                          Order {receipt.orderNo}
-                        </h2>
-                        <p style={{ margin: '0 0 10px', fontSize: '13px', color: 'var(--ink-secondary)' }}>
-                          30% deposit locked ({formatCAD(receipt.quote.deposit, 2)} via{' '}
-                          {receipt.paymentMethod}). Target Setup Date:{' '}
-                          <strong>{receipt.setupTargetDate}</strong>.
-                        </p>
-                        {receipt.emailStatus && (
-                          <p style={{ margin: '0 0 12px', fontSize: '12px', color: 'var(--ink-muted)' }}>
-                            {receipt.emailStatus}
-                          </p>
-                        )}
-
-                        <div style={{ display: 'flex', gap: '6px', marginBottom: '8px' }}>
-                          <button
-                            type="button"
-                            className={
-                              dispatchTab === 'hardware'
-                                ? 'cfg-btn-cedar'
-                                : 'cfg-btn-outline'
-                            }
-                            style={{ flex: 1, minHeight: '32px', fontSize: '12px' }}
-                            onClick={() => setDispatchTab('hardware')}
-                          >
-                            Hardware List
-                          </button>
-                          <button
-                            type="button"
-                            className={
-                              dispatchTab === 'builder'
-                                ? 'cfg-btn-cedar'
-                                : 'cfg-btn-outline'
-                            }
-                            style={{ flex: 1, minHeight: '32px', fontSize: '12px' }}
-                            onClick={() => setDispatchTab('builder')}
-                          >
-                            Builder Cut List
-                          </button>
-                        </div>
-
-                        <pre
-                          className="font-mono"
-                          style={{
-                            margin: '0 0 10px',
-                            padding: '10px',
-                            background: '#ffffff',
-                            border: '1px solid var(--border-hairline)',
-                            borderRadius: '6px',
-                            fontSize: '11.5px',
-                            lineHeight: 1.5,
-                            whiteSpace: 'pre-wrap',
-                            maxHeight: '180px',
-                            overflowY: 'auto',
-                          }}
-                        >
-                          {dispatchTab === 'hardware'
-                            ? receipt.dispatch.hardwareStoreText
-                            : receipt.dispatch.builderCutSheetText}
-                        </pre>
-
-                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
-                          <button
-                            type="button"
-                            className="cfg-btn-outline"
-                            style={{ minHeight: '32px', fontSize: '12px', flex: 1 }}
-                            onClick={() =>
-                              handleCopyText(
-                                dispatchTab === 'hardware'
-                                  ? receipt.dispatch.hardwareStoreText
-                                  : receipt.dispatch.builderCutSheetText,
-                                'Shop list copied'
-                              )
-                            }
-                          >
-                            Copy List
-                          </button>
-                          <button
-                            type="button"
-                            className="cfg-btn-outline"
-                            style={{ minHeight: '32px', fontSize: '12px', flex: 1 }}
-                            onClick={() =>
-                              handleDownloadTxt(
-                                `${receipt.orderNo}-${dispatchTab}.txt`,
-                                dispatchTab === 'hardware'
-                                  ? receipt.dispatch.hardwareStoreText
-                                  : receipt.dispatch.builderCutSheetText
-                              )
-                            }
-                          >
-                            Download .txt
-                          </button>
-                        </div>
-
-                        <a
-                          href={`/portal?order=${encodeURIComponent(receipt.orderNo)}`}
-                          className="cfg-btn-cedar"
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            textDecoration: 'none',
-                          }}
-                        >
-                          Open in Order Portal →
-                        </a>
-                      </div>
-                    ) : (
-                      <form onSubmit={handleCheckoutSubmit} noValidate>
-                        <div style={{ marginBottom: '10px' }}>
-                          <label htmlFor="cfg-cust-name" className="field-label">
-                            Full Name *
-                          </label>
-                          <input
-                            id="cfg-cust-name"
-                            type="text"
-                            className="input-control"
-                            placeholder="Jordan Thibodeau"
-                            value={customerName}
-                            onChange={(e) => setCustomerName(e.target.value)}
-                            required
-                          />
-                        </div>
-
-                        <div style={{ marginBottom: '10px' }}>
-                          <label htmlFor="cfg-cust-email" className="field-label">
-                            Email Address *
-                          </label>
-                          <input
-                            id="cfg-cust-email"
-                            type="email"
-                            className="input-control"
-                            placeholder="you@example.ca"
-                            value={customerEmail}
-                            onChange={(e) => setCustomerEmail(e.target.value)}
-                            required
-                          />
-                        </div>
-
-                        <div style={{ marginBottom: '10px' }}>
-                          <label htmlFor="cfg-cust-town" className="field-label">
-                            Town / Site Address
-                          </label>
-                          <input
-                            id="cfg-cust-town"
-                            type="text"
-                            className="input-control"
-                            placeholder="Quispamsis, NB"
-                            value={customerLocation}
-                            onChange={(e) => setCustomerLocation(e.target.value)}
-                          />
-                        </div>
-
-                        <div style={{ marginBottom: '10px' }}>
-                          <label htmlFor="cfg-cust-notes" className="field-label">
-                            Gate Clearance / Placement Notes
-                          </label>
-                          <textarea
-                            id="cfg-cust-notes"
-                            className="textarea-control"
-                            style={{ minHeight: '68px' }}
-                            placeholder="Side gate width, slope, or preferred placement..."
-                            value={notes}
-                            onChange={(e) => setNotes(e.target.value)}
-                          />
-                        </div>
-
-                        <span className="cfg-group-label" style={{ marginTop: '12px' }}>
-                          Deposit Payment Method
-                        </span>
-                        <div className="cfg-seg-row" role="group" aria-label="Payment method">
-                          {PAYMENT_METHODS.map((pm) => {
-                            const selected = paymentMethod === pm.id;
-                            return (
-                              <button
-                                key={pm.id}
-                                type="button"
-                                onClick={() => setPaymentMethod(pm.id)}
-                                aria-pressed={selected}
-                                className={`cfg-seg-btn${selected ? ' selected' : ''}`}
-                                style={{ fontSize: '12px', padding: '6px' }}
-                              >
-                                {pm.id === 'card'
-                                  ? 'Card'
-                                  : pm.id === 'etransfer'
-                                  ? 'E-Transfer'
-                                  : 'Cash'}
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        <label
-                          htmlFor="cfg-agree-terms"
-                          style={{
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            gap: '8px',
-                            fontSize: '12.5px',
-                            margin: '14px 0',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <input
-                            id="cfg-agree-terms"
-                            type="checkbox"
-                            checked={agreedToPrice}
-                            onChange={(e) => setAgreedToPrice(e.target.checked)}
-                            style={{ marginTop: '3px', width: '16px', height: '16px' }}
-                          />
-                          <span>
-                            I agree to the{' '}
-                            <strong>{formatCAD(totals.quote.total, 2)} CAD</strong> total
-                            (incl. 15% NB HST) and locking my{' '}
-                            <strong>{formatCAD(totals.quote.deposit, 2)}</strong> (30%)
-                            deposit for 14-day setup.
-                          </span>
-                        </label>
-
-                        {errorMsgs.length > 0 && (
-                          <div
-                            role="alert"
-                            style={{
-                              padding: '10px 12px',
-                              borderRadius: '6px',
-                              background: '#fef2f2',
-                              border: '1px solid #fecaca',
-                              color: '#991b1b',
-                              fontSize: '12.5px',
-                              marginBottom: '12px',
-                            }}
-                          >
-                            {errorMsgs.map((msg) => (
-                              <div key={msg}>{msg}</div>
-                            ))}
-                          </div>
-                        )}
-
-                        <button
-                          type="submit"
-                          disabled={submitting}
-                          className="cfg-btn-cedar"
-                          style={{ width: '100%', minHeight: '44px', fontSize: '14px' }}
-                        >
-                          {submitting
-                            ? 'Confirming Build...'
-                            : `Pay ${formatCAD(totals.quote.deposit, 2)} Deposit & Start Build`}
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          {!showSavedDrawer && (
-            <div className="cfg-pane-nav">
-              {step > 0 && (
+              <div style={{ display: 'flex', gap: '8px', marginTop: '20px' }}>
                 <button
                   type="button"
-                  className="cfg-btn-back"
-                  onClick={() => goToStep(step - 1)}
+                  className="bs-btn-savebuild"
+                  style={{ flex: 1 }}
+                  onClick={() => setActiveTab(5)}
                 >
                   ← Back
                 </button>
-              )}
-              {step < STEPS.length - 1 && (
                 <button
                   type="button"
-                  className="cfg-btn-next"
-                  onClick={() => goToStep(step + 1)}
+                  className="bs-btn-buy"
+                  style={{ flex: 2, background: '#bc6c25' }}
+                  onClick={() => setCheckoutOpen(true)}
                 >
-                  Next: {STEPS[step + 1].label.replace(/^\d+\.\s*/, '')} →
+                  🛒 Secure Checkout &amp; 30% Deposit →
                 </button>
-              )}
+              </div>
             </div>
           )}
+
+          <div className="bs-sidebar-footer-note">
+            Shop-built in Quispamsis, NB · 14-day setup turnaround
+          </div>
         </aside>
 
-        {/* Right Interactive 3D Viewport */}
-        <ShedViewport3D
-          config={config}
-          isNight={isNight}
-          isWinter={isWinter}
-          showDims={showDims}
-          isInside={isInside}
-          onToggleNight={setIsNight}
-          onToggleWinter={setIsWinter}
-          onToggleDims={setShowDims}
-          onToggleInside={setIsInside}
-        />
+        {/* Right 3D Stage */}
+        <div className="bs-stage-wrap">
+          <ShedViewport3D
+            config={config}
+            isNight={isNight}
+            isWinter={isWinter}
+            showDims={showDims}
+            isInside={isInside}
+            onToggleNight={setIsNight}
+            onToggleWinter={setIsWinter}
+            onToggleDims={setShowDims}
+            onToggleInside={setIsInside}
+          />
+        </div>
       </div>
 
-      {/* Bottom Sticky Price Bar */}
-      <div className="cfg-price-bar" data-testid="cfg-price-bar">
-        <div className="cfg-price-bar-inner">
-          <div>
-            <div className="cfg-pb-meta">
-              {totals.productLabel} · {dims.width}×{dims.depth} ft · {roofObj.name}{' '}
-              {config.pitch}:12 · {doorObj.name}
+      {/* Bottom Summary Bar */}
+      <footer className="bs-summary-bar">
+        <div className="bs-summary-bar-inner">
+          <div className="bs-summary-title">Summary</div>
+          <div className="bs-summary-metrics">
+            <div className="bs-metric-box">
+              <span className="bs-metric-lbl">Base:</span>
+              <span className="bs-metric-val">{formatCAD(totals.base)}</span>
             </div>
-            <div className="cfg-pb-totals">
-              <span className="cfg-pb-total" data-testid="cfg-total-cad">
-                {formatCAD(totals.quote.total, 2)} CAD
+            <span className="bs-metric-sep">+</span>
+            <div className="bs-metric-box">
+              <span className="bs-metric-lbl">Upgrades:</span>
+              <span className="bs-metric-val" style={{ color: '#b07a45' }}>
+                {formatCAD(upgradesCost)} 🏷️
               </span>
-              <span className="cfg-pb-deposit">
-                Incl. 15% NB HST · 30% Deposit:{' '}
-                <strong>{formatCAD(totals.quote.deposit, 2)}</strong>
+            </div>
+            <span className="bs-metric-sep">+</span>
+            <div className="bs-metric-box">
+              <span className="bs-metric-lbl">HST (15%):</span>
+              <span className="bs-metric-val">{formatCAD(totals.quote.hst, 0)}</span>
+            </div>
+            <span className="bs-metric-sep">=</span>
+            <div className="bs-metric-box bs-metric-total">
+              <span className="bs-metric-lbl">Total:</span>
+              <span className="bs-metric-val" data-testid="bs-total-cad">
+                {formatCAD(totals.quote.total, 0)}
               </span>
             </div>
           </div>
 
-          <div className="cfg-pb-right">
-            <div className="cfg-qty-box">
-              <span style={{ fontSize: '12px', color: 'var(--ink-muted)' }}>Qty</span>
+          <div className="bs-summary-right">
+            <span className="bs-tax-note">30% deposit due today: <strong>{formatCAD(totals.quote.deposit, 0)} CAD</strong></span>
+            <button
+              type="button"
+              className="bs-btn-cart"
+              onClick={() => setCheckoutOpen(true)}
+            >
+              🛒 Checkout Now
+            </button>
+            <button
+              type="button"
+              className="bs-btn-savebuild"
+              onClick={handleSaveBuild}
+            >
+              Save Build
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      {/* Saved Builds Modal Drawer */}
+      {showSavedModal && (
+        <div className="bs-modal-overlay" role="dialog" aria-modal="true">
+          <div className="bs-modal-card">
+            <div className="bs-modal-head">
+              <h3>My Saved Builds ({savedDesigns.length})</h3>
               <button
                 type="button"
-                aria-label="Decrease quantity"
-                className="cfg-qty-btn"
-                disabled={config.qty <= 1}
-                onClick={() =>
-                  setConfig((prev) => ({ ...prev, qty: Math.max(1, prev.qty - 1) }))
-                }
+                className="bs-modal-close"
+                onClick={() => setShowSavedModal(false)}
               >
-                −
+                ✕
               </button>
-              <span className="cfg-qty-val" data-testid="cfg-qty-val">
-                {config.qty}
-              </span>
+            </div>
+            <p style={{ fontSize: '13px', color: '#6c757d', marginBottom: '16px' }}>
+              Load any of your configured shed designs instantly.
+            </p>
+
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+              <input
+                type="text"
+                className="bs-input"
+                placeholder="Name your current build..."
+                value={designNameInput}
+                onChange={(e) => setDesignNameInput(e.target.value)}
+              />
               <button
                 type="button"
-                aria-label="Increase quantity"
-                className="cfg-qty-btn"
-                disabled={config.qty >= 9}
-                onClick={() =>
-                  setConfig((prev) => ({ ...prev, qty: Math.min(9, prev.qty + 1) }))
-                }
+                className="bs-btn-buy"
+                onClick={handleSaveBuild}
               >
-                +
+                Save
               </button>
             </div>
 
-            {step !== 5 && (
-              <button
-                type="button"
-                className="cfg-btn-cedar"
-                onClick={() => goToStep(5)}
-              >
-                Review &amp; Checkout →
-              </button>
+            {savedDesigns.length === 0 ? (
+              <p style={{ color: '#6c757d', fontSize: '13.5px', padding: '24px 0', textAlign: 'center' }}>
+                No saved builds yet. Click &ldquo;Save Build&rdquo; in the bottom bar.
+              </p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '320px', overflowY: 'auto' }}>
+                {savedDesigns.map((entry) => (
+                  <div
+                    key={entry.id}
+                    style={{
+                      background: '#f8f9fa',
+                      border: '1px solid #e9ecef',
+                      borderRadius: '8px',
+                      padding: '12px',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <div>
+                      <strong style={{ fontSize: '14px', display: 'block' }}>{entry.name}</strong>
+                      <span style={{ fontSize: '12px', color: '#6c757d' }}>
+                        {entry.summary} · {formatCAD(entry.total, 0)} CAD
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      <button
+                        type="button"
+                        className="bs-btn-buy"
+                        style={{ padding: '6px 14px', fontSize: '12px' }}
+                        onClick={() => handleLoadBuild(entry)}
+                      >
+                        Load
+                      </button>
+                      <button
+                        type="button"
+                        className="bs-modal-close"
+                        style={{ fontSize: '14px', padding: '4px 8px' }}
+                        onClick={() =>
+                          persistSaved(savedDesigns.filter((d) => d.id !== entry.id))
+                        }
+                      >
+                        🗑️
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </div>
-      </div>
+      )}
+
+      {/* Checkout Modal */}
+      {checkoutOpen && (
+        <div className="bs-modal-overlay" role="dialog" aria-modal="true">
+          <div className="bs-modal-card" style={{ maxWidth: '640px' }}>
+            <div className="bs-modal-head">
+              <h3>Secure Build Checkout &amp; 30% Deposit</h3>
+              <button
+                type="button"
+                className="bs-modal-close"
+                onClick={() => setCheckoutOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            {receipt ? (
+              <div role="status" style={{ padding: '8px 0' }}>
+                <div style={{ background: '#f4f9f4', border: '1px solid #c3e6cb', borderRadius: '8px', padding: '16px', marginBottom: '16px' }}>
+                  <h4 style={{ margin: '0 0 6px', color: '#155724' }}>Build Order {receipt.orderNo} Locked!</h4>
+                  <p style={{ margin: '0 0 10px', fontSize: '13.5px', color: '#155724' }}>
+                    30% deposit recorded ({formatCAD(receipt.quote.deposit, 2)} CAD). Target shop delivery &amp; setup date: <strong>{receipt.setupTargetDate}</strong>.
+                  </p>
+                  <a
+                    href={`/portal?order=${encodeURIComponent(receipt.orderNo)}`}
+                    className="bs-btn-buy"
+                    style={{ display: 'inline-block', textDecoration: 'none', textAlign: 'center' }}
+                  >
+                    View in Order Portal →
+                  </a>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleCheckoutSubmit} noValidate>
+                <div style={{ marginBottom: '12px' }}>
+                  <label className="bs-control-label" htmlFor="bs-cname">Full Name *</label>
+                  <input
+                    id="bs-cname"
+                    type="text"
+                    className="bs-input"
+                    placeholder="Jordan Davis"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div style={{ marginBottom: '12px' }}>
+                  <label className="bs-control-label" htmlFor="bs-cemail">Email Address *</label>
+                  <input
+                    id="bs-cemail"
+                    type="email"
+                    className="bs-input"
+                    placeholder="jordan@example.ca"
+                    value={customerEmail}
+                    onChange={(e) => setCustomerEmail(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div style={{ marginBottom: '12px' }}>
+                  <label className="bs-control-label" htmlFor="bs-cloc">NB Town / Location</label>
+                  <input
+                    id="bs-cloc"
+                    type="text"
+                    className="bs-input"
+                    value={customerLocation}
+                    onChange={(e) => setCustomerLocation(e.target.value)}
+                  />
+                </div>
+
+                <div style={{ marginBottom: '12px' }}>
+                  <label className="bs-control-label" htmlFor="bs-cnotes">Gate / Site Notes</label>
+                  <textarea
+                    id="bs-cnotes"
+                    className="bs-input"
+                    style={{ minHeight: '60px', resize: 'vertical' }}
+                    placeholder="Side gate width or placement preference..."
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                  />
+                </div>
+
+                <div style={{ marginBottom: '14px' }}>
+                  <label className="bs-control-label">Payment Method</label>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    {PAYMENT_METHODS.map((pm) => (
+                      <button
+                        key={pm.id}
+                        type="button"
+                        style={{
+                          flex: 1,
+                          background: paymentMethod === pm.id ? '#386641' : '#e9ecef',
+                          color: paymentMethod === pm.id ? '#ffffff' : '#212529',
+                          border: 'none',
+                          fontSize: '12.5px',
+                          padding: '10px',
+                          borderRadius: '8px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                        onClick={() => setPaymentMethod(pm.id)}
+                      >
+                        {pm.label.split(' ')[0]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '13px', marginBottom: '16px', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={agreedToPrice}
+                    onChange={(e) => setAgreedToPrice(e.target.checked)}
+                    style={{ marginTop: '3px' }}
+                  />
+                  <span>
+                    I agree to the <strong>{formatCAD(totals.quote.total, 2)} CAD</strong> total and authorize the <strong>{formatCAD(totals.quote.deposit, 2)} CAD</strong> 30% deposit.
+                  </span>
+                </label>
+
+                {errorMsgs.length > 0 && (
+                  <div style={{ padding: '10px', background: '#f8d7da', color: '#721c24', borderRadius: '6px', fontSize: '12.5px', marginBottom: '12px' }}>
+                    {errorMsgs.map((m) => (
+                      <div key={m}>{m}</div>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="bs-btn-buy"
+                  style={{ width: '100%', padding: '12px' }}
+                >
+                  {submitting ? 'Locking Order...' : `Pay ${formatCAD(totals.quote.deposit, 2)} CAD Deposit & Start Build`}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Printable Spec Sheet Modal */}
       {printOpen && (
-        <div
-          className="cfg-print-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Printable specification sheet"
-        >
-          <div className="cfg-print-sheet">
-            <div
-              className="cfg-print-toolbar"
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '12px',
-                marginBottom: '20px',
-                paddingBottom: '12px',
-                borderBottom: '1px solid var(--border-hairline)',
-              }}
-            >
-              <strong>PLACED OUTDOOR · Specification Sheet</strong>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <button
-                  type="button"
-                  className="cfg-btn-cedar"
-                  onClick={() => window.print()}
-                >
-                  Print / Save PDF
-                </button>
-                <button
-                  type="button"
-                  className="cfg-btn-outline"
-                  onClick={() => setPrintOpen(false)}
-                >
-                  Close
-                </button>
-              </div>
+        <div className="bs-modal-overlay" role="dialog" aria-modal="true">
+          <div className="bs-modal-card" style={{ maxWidth: '720px' }}>
+            <div className="bs-modal-head">
+              <h3>Placed Outdoor · Specification &amp; Material Sheet</h3>
+              <button
+                type="button"
+                className="bs-modal-close"
+                onClick={() => setPrintOpen(false)}
+              >
+                ✕
+              </button>
             </div>
-
-            <h2 style={{ margin: '0 0 6px' }}>{totals.productLabel}</h2>
-            <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: 'var(--ink-secondary)' }}>
-              {dims.width}×{dims.depth} ft footprint · {dims.wallHeight} ft walls · Peak ≈{' '}
-              {peakFt} ft · {roofObj.name} ({config.pitch}:12, {roofMatObj.name}) · 42 PSF
-              snow-load rated · Quispamsis, NB
+            <p style={{ fontSize: '13.5px', color: '#6c757d', marginBottom: '16px' }}>
+              {totals.productLabel} · {dims.width}&apos; W × {dims.depth}&apos; D · 42 PSF snow-load engineered.
             </p>
-
-            <div className="cfg-summary-box">
-              <div className="cfg-summary-row">
-                <span>Siding / Trim / Roof Palette</span>
-                <span>
-                  {sidingObj.name} / {trimObj.name} / {roofColorObj.name}
-                </span>
-              </div>
-              <div className="cfg-summary-row">
-                <span>Foundation</span>
-                <span>{foundObj.name}</span>
-              </div>
-              <div className="cfg-summary-row">
-                <span>Doors &amp; Windows</span>
-                <span>
-                  {doorObj.name} · {config.windows} window(s) ({config.winPlace})
-                </span>
-              </div>
-              <div className="cfg-summary-row">
-                <span>Design Code</span>
-                <span className="font-mono">{designCode}</span>
-              </div>
-            </div>
-
-            <div className="cfg-summary-box">
+            <div style={{ background: '#f8f9fa', padding: '16px', borderRadius: '8px', fontFamily: 'monospace', fontSize: '12px', lineHeight: 1.6, marginBottom: '16px' }}>
               {totals.breakdown.map((row) => (
-                <div key={row.label} className="cfg-summary-row">
+                <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: '1px solid #dee2e6' }}>
                   <span>{row.label}</span>
-                  <span className="font-mono">{formatCAD(row.amount)}</span>
+                  <span>{formatCAD(row.amount)}</span>
                 </div>
               ))}
-              <div className="cfg-summary-row">
-                <span>Delivery ({totals.deliveryLabel})</span>
-                <span className="font-mono">{formatCAD(totals.deliveryPrice)}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontWeight: 'bold' }}>
+                <span>Total CAD (incl. 15% HST)</span>
+                <span>{formatCAD(totals.quote.total, 2)}</span>
               </div>
-              <div className="cfg-summary-row">
-                <span>15% NB HST</span>
-                <span className="font-mono">{formatCAD(totals.quote.hst, 2)}</span>
-              </div>
-              <div className="cfg-summary-row cfg-summary-total">
-                <span>Total CAD (Qty {totals.qty})</span>
-                <span className="font-mono">{formatCAD(totals.quote.total, 2)}</span>
-              </div>
-              <div className="cfg-summary-row">
-                <span>30% Build Deposit</span>
-                <span className="font-mono">{formatCAD(totals.quote.deposit, 2)}</span>
-              </div>
+            </div>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button
+                type="button"
+                className="bs-btn-buy"
+                onClick={() => window.print()}
+              >
+                Print / Save PDF
+              </button>
+              <button
+                type="button"
+                className="bs-modal-close"
+                style={{ padding: '8px 16px', border: '1px solid #ced4da', borderRadius: '6px' }}
+                onClick={() => setPrintOpen(false)}
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>
       )}
 
-      {toastMsg && (
-        <div className="cfg-toast" role="status">
-          {toastMsg}
-        </div>
-      )}
+      {toastMsg && <div className="bs-toast">{toastMsg}</div>}
     </div>
   );
 }

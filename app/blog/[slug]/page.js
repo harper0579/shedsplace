@@ -13,53 +13,98 @@ export default function BlogDetail({ params }) {
       : null;
 
   return (
-    <div className="page-band">
-      <div className="container" style={{ maxWidth: '860px' }}>
-        <p style={{ margin: '0 0 20px', fontSize: '14px' }}>
-          <a
-            href="/blog"
-            style={{
-              textDecoration: 'none',
-              color: 'var(--ink-secondary)',
-              fontWeight: 500,
-            }}
-          >
-            ← Back to 108 Field Guides
-          </a>
-        </p>
-
-        <article>
-          <header style={{ marginBottom: '28px' }}>
-            <p className="kicker">
-              Guide #{post.number} · {post.category}
-              {post.hasVideo ? ' · Video Walkthrough' : ''}
-            </p>
-            <h1 className="page-title" style={{ marginBottom: '14px' }}>
-              {post.title}
-            </h1>
-            <p className="page-lead" style={{ marginBottom: '16px' }}>
-              {post.blurb}
-            </p>
-            <p
-              className="font-mono"
+    <div style={{ background: '#f6f3ee', minHeight: '100vh', paddingBottom: '72px' }}>
+      {/* Rich Colored Forest Green Header Hero Banner */}
+      <div
+        style={{
+          background: 'linear-gradient(135deg, #12241d 0%, #1a362b 100%)',
+          color: '#ffffff',
+          padding: '48px 24px 56px',
+          borderBottom: '4px solid #bc6c25',
+          marginBottom: '40px',
+        }}
+      >
+        <div className="container" style={{ maxWidth: '860px' }}>
+          <p style={{ margin: '0 0 16px', fontSize: '14px' }}>
+            <a
+              href="/blog"
               style={{
-                fontSize: '13px',
-                color: 'var(--ink-muted)',
-                margin: 0,
+                textDecoration: 'none',
+                color: '#d69e6c',
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
               }}
             >
-              Built in our shop. Placed in one day. · {post.priceHint}
-            </p>
-          </header>
+              ← Back to 108 Field Guides
+            </a>
+          </p>
+          <div
+            style={{
+              display: 'inline-block',
+              background: '#bc6c25',
+              color: '#ffffff',
+              fontSize: '11px',
+              fontWeight: 700,
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+              padding: '4px 10px',
+              borderRadius: '999px',
+              marginBottom: '12px',
+            }}
+          >
+            Guide #{post.number} · {post.category}
+            {post.hasVideo ? ' · 🎥 Video Walkthrough' : ''}
+          </div>
+          <h1
+            style={{
+              fontSize: 'clamp(2rem, 3.8vw, 2.8rem)',
+              fontWeight: 700,
+              lineHeight: 1.12,
+              margin: '0 0 16px',
+              color: '#ffffff',
+              letterSpacing: '-0.02em',
+            }}
+          >
+            {post.title}
+          </h1>
+          <p
+            style={{
+              fontSize: '17px',
+              color: '#e2e8f0',
+              lineHeight: 1.55,
+              maxWidth: '68ch',
+              margin: '0 0 20px',
+            }}
+          >
+            {post.blurb}
+          </p>
+          <p
+            style={{
+              fontFamily: 'var(--font-mono), monospace',
+              fontSize: '13.5px',
+              color: '#d69e6c',
+              margin: 0,
+              fontWeight: 600,
+            }}
+          >
+            ✦ Built in our Quispamsis shop. Placed in one day. · {post.priceHint}
+          </p>
+        </div>
+      </div>
 
+      <div className="container" style={{ maxWidth: '860px' }}>
+        <article>
           {post.hasVideo && post.video ? (
             <figure
               style={{
                 margin: '0 0 36px',
-                borderRadius: 'var(--radius-md)',
+                borderRadius: 'var(--radius-lg)',
                 overflow: 'hidden',
-                background: '#0b0b0d',
-                border: '1px solid var(--border-hairline)',
+                background: '#12241d',
+                border: '2px solid #bc6c25',
+                boxShadow: '0 16px 36px rgba(18, 36, 29, 0.15)',
               }}
             >
               <video
@@ -77,22 +122,22 @@ export default function BlogDetail({ params }) {
               />
               <figcaption
                 style={{
-                  padding: '12px 18px',
-                  background: 'var(--bg-obsidian)',
-                  color: '#f4f4f5',
+                  padding: '14px 20px',
+                  background: '#12241d',
+                  color: '#ffffff',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   gap: '8px',
-                  fontSize: '13px',
+                  fontSize: '13.5px',
                 }}
               >
-                <span style={{ fontWeight: 500 }}>
-                  Related Build Video · Guide #{post.number}
+                <span style={{ fontWeight: 600 }}>
+                  🎥 Related Shop Video Walkthrough · Guide #{post.number}
                 </span>
-                <span style={{ color: 'var(--cedar-light)', fontWeight: 600 }}>
-                  Click play for audio · Quispamsis Shop
+                <span style={{ color: '#d69e6c', fontWeight: 600 }}>
+                  Quispamsis Shop &amp; Yard Series
                 </span>
               </figcaption>
             </figure>
@@ -100,9 +145,10 @@ export default function BlogDetail({ params }) {
             <figure
               style={{
                 margin: '0 0 36px',
-                borderRadius: 'var(--radius-md)',
+                borderRadius: 'var(--radius-lg)',
                 overflow: 'hidden',
-                border: '1px solid var(--border-hairline)',
+                border: '2px solid #bc6c25',
+                boxShadow: '0 16px 36px rgba(18, 36, 29, 0.15)',
               }}
             >
               <img
@@ -118,15 +164,26 @@ export default function BlogDetail({ params }) {
             </figure>
           )}
 
-          <div style={{ maxWidth: '68ch' }}>
-            {post.sections.map((section) => (
-              <section key={section.heading} style={{ marginBottom: '28px' }}>
+          {/* Colored Article Content Cards */}
+          <div style={{ display: 'grid', gap: '24px', marginBottom: '40px' }}>
+            {post.sections.map((section, idx) => (
+              <section
+                key={section.heading}
+                style={{
+                  background: idx % 2 === 0 ? '#ffffff' : '#fbf7f3',
+                  border: '1px solid #e2e8f0',
+                  borderLeft: '4px solid #bc6c25',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '28px 32px',
+                  boxShadow: '0 4px 16px rgba(0,0,0,0.03)',
+                }}
+              >
                 <h2
                   style={{
-                    fontSize: '23px',
-                    fontWeight: 600,
-                    margin: '0 0 10px',
-                    color: 'var(--ink-primary)',
+                    fontSize: '22px',
+                    fontWeight: 700,
+                    margin: '0 0 12px',
+                    color: '#12241d',
                   }}
                 >
                   {section.heading}
@@ -135,8 +192,8 @@ export default function BlogDetail({ params }) {
                   style={{
                     margin: 0,
                     fontSize: '16px',
-                    lineHeight: 1.7,
-                    color: 'var(--ink-secondary)',
+                    lineHeight: 1.75,
+                    color: '#334155',
                   }}
                 >
                   {section.body}
@@ -149,70 +206,85 @@ export default function BlogDetail({ params }) {
             <section
               style={{
                 marginTop: '32px',
-                marginBottom: '28px',
-                background: '#ffffff',
-                border: '1px solid var(--border-hairline)',
-                borderRadius: 'var(--radius-md)',
-                padding: '22px 24px',
+                marginBottom: '32px',
+                background: '#12241d',
+                color: '#ffffff',
+                border: '1px solid rgba(255,255,255,0.15)',
+                borderRadius: 'var(--radius-lg)',
+                padding: '28px 32px',
+                boxShadow: '0 12px 30px rgba(18, 36, 29, 0.2)',
               }}
             >
-              <p className="kicker" style={{ marginBottom: '6px' }}>
-                Shop Specification · {post.category}
+              <p
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  color: '#d69e6c',
+                  margin: '0 0 12px',
+                }}
+              >
+                ✦ Shop Specification · {post.category}
               </p>
-              <div className="ledger-row">
-                <span>Footprint</span>
-                <span className="font-mono" style={{ fontSize: '13px', textAlign: 'right' }}>
-                  {post.spec.footprint}
-                </span>
-              </div>
-              <div className="ledger-row">
-                <span>Structure</span>
-                <span className="font-mono" style={{ fontSize: '13px', textAlign: 'right' }}>
-                  {post.spec.framing}
-                </span>
-              </div>
-              <div className="ledger-row">
-                <span>Exterior Finish</span>
-                <span className="font-mono" style={{ fontSize: '13px', textAlign: 'right' }}>
-                  {post.spec.cladding}
-                </span>
-              </div>
-              <div className="ledger-row" style={{ borderBottom: 'none' }}>
-                <span>Typical Pricing</span>
-                <span className="font-mono" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--cedar-hover)' }}>
-                  {post.priceHint}
-                </span>
+              <div style={{ display: 'grid', gap: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                  <span style={{ color: '#a3b3aa' }}>Footprint</span>
+                  <span className="font-mono" style={{ fontSize: '13.5px', color: '#ffffff', textAlign: 'right', fontWeight: 600 }}>
+                    {post.spec.footprint}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                  <span style={{ color: '#a3b3aa' }}>Structure</span>
+                  <span className="font-mono" style={{ fontSize: '13.5px', color: '#ffffff', textAlign: 'right', fontWeight: 600 }}>
+                    {post.spec.framing}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                  <span style={{ color: '#a3b3aa' }}>Exterior Finish</span>
+                  <span className="font-mono" style={{ fontSize: '13.5px', color: '#ffffff', textAlign: 'right', fontWeight: 600 }}>
+                    {post.spec.cladding}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '4px' }}>
+                  <span style={{ color: '#a3b3aa' }}>Typical Pricing</span>
+                  <span className="font-mono" style={{ fontSize: '14px', fontWeight: 700, color: '#d69e6c' }}>
+                    {post.priceHint}
+                  </span>
+                </div>
               </div>
             </section>
           )}
 
           <section
             style={{
-              marginTop: '28px',
-              marginBottom: '36px',
-              background: 'var(--bg-surface)',
-              border: '1px solid var(--border-hairline)',
-              borderRadius: 'var(--radius-md)',
-              padding: '24px 28px',
+              marginTop: '32px',
+              marginBottom: '40px',
+              background: '#ffffff',
+              border: '1px solid #cbd5e1',
+              borderTop: '4px solid #386641',
+              borderRadius: 'var(--radius-lg)',
+              padding: '32px',
+              boxShadow: '0 8px 24px rgba(0,0,0,0.04)',
             }}
           >
-            <p className="kicker">Quick Answers</p>
-            <h2 style={{ margin: '0 0 16px', fontSize: '22px', fontWeight: 600 }}>
+            <p className="kicker" style={{ color: '#386641' }}>Quick Answers</p>
+            <h2 style={{ margin: '0 0 20px', fontSize: '24px', fontWeight: 700, color: '#1a202c' }}>
               Frequently Asked Questions
             </h2>
-            <div style={{ display: 'grid', gap: '16px' }}>
+            <div style={{ display: 'grid', gap: '20px' }}>
               {post.faq.map((item) => (
                 <div
                   key={item.q}
                   style={{
-                    paddingBottom: '14px',
-                    borderBottom: '1px solid var(--border-hairline)',
+                    paddingBottom: '16px',
+                    borderBottom: '1px solid #f1f5f9',
                   }}
                 >
-                  <p style={{ fontWeight: 600, margin: '0 0 4px', fontSize: '15px' }}>
+                  <p style={{ fontWeight: 700, margin: '0 0 6px', fontSize: '16px', color: '#1e293b' }}>
                     {item.q}
                   </p>
-                  <p style={{ margin: 0, color: 'var(--ink-secondary)', fontSize: '14px' }}>
+                  <p style={{ margin: 0, color: '#475569', fontSize: '15px', lineHeight: 1.6 }}>
                     {item.a}
                   </p>
                 </div>
@@ -222,12 +294,12 @@ export default function BlogDetail({ params }) {
 
           {/* Companion Editorial Edition Poster */}
           {post.posterUrl && (
-            <section className="blog-poster-panel">
+            <section className="blog-poster-panel" style={{ background: '#12241d', border: '2px solid #bc6c25', borderRadius: 'var(--radius-lg)', padding: '32px' }}>
               <div
                 style={{
-                  borderRadius: 'var(--radius-sm)',
+                  borderRadius: 'var(--radius-md)',
                   overflow: 'hidden',
-                  border: '1px solid var(--border-dark)',
+                  border: '1px solid rgba(255,255,255,0.2)',
                   background: '#0b0b0d',
                 }}
               >
@@ -242,27 +314,64 @@ export default function BlogDetail({ params }) {
                 />
               </div>
               <div>
-                <p className="kicker" style={{ color: 'var(--cedar-light)', marginBottom: '6px' }}>
+                <div
+                  style={{
+                    display: 'inline-block',
+                    background: '#bc6c25',
+                    color: '#ffffff',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    letterSpacing: '0.1em',
+                    textTransform: 'uppercase',
+                    padding: '4px 10px',
+                    borderRadius: '999px',
+                    marginBottom: '10px',
+                  }}
+                >
                   Featured Build Study · Guide #{post.number}
-                </p>
-                <h2 style={{ margin: '0 0 10px', fontSize: '22px', fontWeight: 500, color: '#ffffff' }}>
+                </div>
+                <h2 style={{ margin: '0 0 12px', fontSize: '24px', fontWeight: 700, color: '#ffffff' }}>
                   {post.posterTitle}
                 </h2>
-                <p style={{ margin: '0 0 18px', fontSize: '14px', color: 'var(--ink-on-dark-muted)' }}>
+                <p style={{ margin: '0 0 20px', fontSize: '14.5px', color: '#cbd5e1', lineHeight: 1.6 }}>
                   Shop-framed in Quispamsis with 42 PSF snow-load engineering,
                   matte black siding, and kiln-dried Western Red Cedar trim.
                 </p>
-                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                   <a
                     href={`/configurator?model=${encodeURIComponent(
                       post.recommendedModel || 'luxury-shed'
                     )}&size=${encodeURIComponent(post.spec?.sizeId || '10x12')}`}
-                    className="btn btn-primary"
-                    style={{ minHeight: '38px', fontSize: '13px' }}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      height: '42px',
+                      padding: '0 22px',
+                      background: '#bc6c25',
+                      color: '#ffffff',
+                      fontWeight: 700,
+                      borderRadius: '8px',
+                      textDecoration: 'none',
+                    }}
                   >
-                    Configure &amp; Pay 30%
+                    Configure &amp; Pay 30% Deposit →
                   </a>
-                  <a href="/catalog#lookbook" className="btn btn-outline-light" style={{ minHeight: '38px', fontSize: '13px' }}>
+                  <a
+                    href="/catalog#lookbook"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      height: '42px',
+                      padding: '0 20px',
+                      background: 'rgba(255,255,255,0.1)',
+                      color: '#ffffff',
+                      fontWeight: 600,
+                      borderRadius: '8px',
+                      textDecoration: 'none',
+                    }}
+                  >
                     Full Lookbook
                   </a>
                 </div>
@@ -272,9 +381,9 @@ export default function BlogDetail({ params }) {
 
           {/* Related Field Guides */}
           {post.related && post.related.length > 0 && (
-            <section style={{ marginBottom: '32px' }}>
-              <p className="kicker">Keep Exploring</p>
-              <h2 style={{ margin: '0 0 16px', fontSize: '21px', fontWeight: 600 }}>
+            <section style={{ marginBottom: '40px' }}>
+              <p className="kicker" style={{ color: '#386641' }}>Keep Exploring</p>
+              <h2 style={{ margin: '0 0 20px', fontSize: '22px', fontWeight: 700, color: '#1e293b' }}>
                 Related {post.category} Field Guides
               </h2>
               <div className="grid-3">
@@ -283,17 +392,17 @@ export default function BlogDetail({ params }) {
                     key={rel.slug}
                     href={`/blog/${rel.slug}`}
                     className="card"
-                    style={{ textDecoration: 'none' }}
+                    style={{ textDecoration: 'none', borderTop: '4px solid #bc6c25' }}
                   >
                     <div className="card-media blog-card-media">
                       <img src={rel.coverUrl} alt={rel.title} />
                     </div>
-                    <div className="card-body" style={{ padding: '14px 16px' }}>
-                      <p className="card-meta" style={{ marginBottom: '4px' }}>
+                    <div className="card-body" style={{ padding: '16px' }}>
+                      <p className="card-meta" style={{ marginBottom: '4px', color: '#bc6c25', fontWeight: 700 }}>
                         Guide #{rel.number}
-                        {rel.hasVideo ? ' · Video' : ''}
+                        {rel.hasVideo ? ' · 🎥 Video' : ''}
                       </p>
-                      <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--ink-primary)', lineHeight: 1.3 }}>
+                      <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#1e293b', lineHeight: 1.35 }}>
                         {rel.title}
                       </h3>
                     </div>
@@ -306,31 +415,34 @@ export default function BlogDetail({ params }) {
           {/* Locked End-Card Brand Lockup */}
           <div
             style={{
-              padding: '22px 24px',
-              background: '#ffffff',
-              border: '1px solid var(--border-hairline)',
-              borderRadius: 'var(--radius-md)',
+              padding: '24px 28px',
+              background: '#12241d',
+              color: '#ffffff',
+              border: '2px solid #386641',
+              borderRadius: 'var(--radius-lg)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               flexWrap: 'wrap',
               gap: '20px',
-              marginBottom: '28px',
+              marginBottom: '32px',
             }}
           >
             <div>
-              <p className="kicker-muted" style={{ margin: '0 0 4px' }}>
+              <p style={{ margin: '0 0 4px', fontSize: '12px', color: '#d69e6c', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                 Guide #{post.number} · {post.title}
               </p>
-              <p style={{ margin: 0, fontSize: '13px', color: 'var(--ink-secondary)' }}>
+              <p style={{ margin: 0, fontSize: '13.5px', color: '#e2e8f0' }}>
                 shedsplace.vercel.app · placed.sj@outlook.com · Quispamsis, Saint John, Rothesay, Hampton
               </p>
             </div>
-            <img
-              src="/logos/placed-black-logo.png"
-              alt="PLACED OUTDOOR"
-              style={{ height: '38px', width: 'auto' }}
-            />
+            <div style={{ background: '#ffffff', padding: '8px 14px', borderRadius: '8px' }}>
+              <img
+                src="/logos/placed-black-logo.png"
+                alt="PLACED OUTDOOR"
+                style={{ height: '34px', width: 'auto', display: 'block' }}
+              />
+            </div>
           </div>
 
           <div
@@ -339,9 +451,9 @@ export default function BlogDetail({ params }) {
               alignItems: 'center',
               justifyContent: 'space-between',
               flexWrap: 'wrap',
-              gap: '14px',
-              paddingTop: '20px',
-              borderTop: '1px solid var(--border-hairline)',
+              gap: '16px',
+              paddingTop: '24px',
+              borderTop: '2px solid #cbd5e1',
             }}
           >
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
@@ -349,20 +461,46 @@ export default function BlogDetail({ params }) {
                 href={`/configurator?model=${encodeURIComponent(
                   post.recommendedModel || 'luxury-shed'
                 )}&size=${encodeURIComponent(post.spec?.sizeId || '10x12')}`}
-                className="btn btn-primary"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  height: '44px',
+                  padding: '0 24px',
+                  background: '#bc6c25',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  borderRadius: '8px',
+                  textDecoration: 'none',
+                }}
               >
-                Configure This Build
+                Configure This Build →
               </a>
-              <a href="/quote" className="btn btn-outline">
+              <a
+                href="/quote"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  height: '44px',
+                  padding: '0 20px',
+                  background: '#ffffff',
+                  color: '#1e293b',
+                  border: '1px solid #cbd5e1',
+                  fontWeight: 600,
+                  borderRadius: '8px',
+                  textDecoration: 'none',
+                }}
+              >
                 Ask About Your Site
               </a>
             </div>
 
-            <div style={{ display: 'flex', gap: '16px', fontSize: '14px', fontWeight: 500 }}>
+            <div style={{ display: 'flex', gap: '16px', fontSize: '14.5px', fontWeight: 600 }}>
               {prevPost && (
                 <a
                   href={`/blog/${prevPost.slug}`}
-                  style={{ color: 'var(--ink-secondary)', textDecoration: 'none' }}
+                  style={{ color: '#475569', textDecoration: 'none' }}
                 >
                   ← Guide #{prevPost.number}
                 </a>
@@ -370,7 +508,7 @@ export default function BlogDetail({ params }) {
               {nextPost && (
                 <a
                   href={`/blog/${nextPost.slug}`}
-                  style={{ color: 'var(--ink-primary)', textDecoration: 'none', fontWeight: 600 }}
+                  style={{ color: '#12241d', textDecoration: 'none' }}
                 >
                   Guide #{nextPost.number} →
                 </a>

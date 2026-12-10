@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { allBlogs } from '../lib/blogs';
 
 export default function sitemap() {
