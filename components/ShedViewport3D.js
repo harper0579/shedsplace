@@ -1556,7 +1556,7 @@ export default function ShedViewport3D({
       {webglError && (
         <div className="cfg-webgl-fallback">
           <p>
-            Interactive 3D view is unavailable in this browser session. All pricing, spec sheet, and checkout tools remain active.
+            Interactive 3D view is unavailable in this browser session. Pricing, spec sheet, and build request tools remain active.
           </p>
         </div>
       )}

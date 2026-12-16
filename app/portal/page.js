@@ -66,7 +66,7 @@ const DEMO_ORDERS = {
     selectedOptionIds: ['insulation', 'double-doors'],
     options: ['Insulation + interior pine finish', 'Double carriage doors'],
     delivery: 'Quispamsis, Rothesay & Hampton (Local)',
-    paymentMethod: 'Credit / Debit Card',
+    paymentMethod: 'Interac E-Transfer',
     quote: {
       subtotal: 7346,
       hst: 1101.9,
@@ -78,7 +78,7 @@ const DEMO_ORDERS = {
     setupTargetDate: '2026-12-15',
     status: 'Build Active — Hardware Ordered & Shop Framing',
     checklist: [
-      { label: '30% deposit paid via Credit / Debit Card', done: true },
+      { label: '30% deposit method: Interac E-Transfer', done: true },
       { label: 'Hardware material list & shop cut list dispatched', done: true },
       { label: '4:12 steel roof & Western Red Cedar fascia installed', done: true },
       { label: 'Site prep & gravel pad check (target Dec 15)', done: false },
@@ -163,7 +163,7 @@ export default function Portal() {
         optionNames: raw.options || [],
         deliveryLabel: raw.delivery || '',
         qty: raw.qty || 1,
-        paymentMethodLabel: raw.paymentMethod || 'Card / E-Transfer',
+        paymentMethodLabel: raw.paymentMethod || 'Interac E-Transfer / Cash',
         quote: raw.quote,
         materials: raw.materials || [],
         cuts: raw.cuts || [],
@@ -419,7 +419,7 @@ export default function Portal() {
                 </div>
                 <div className="ledger-row" style={{ color: 'var(--cedar-light)', fontWeight: 600 }}>
                   <span>
-                    30% Deposit ({activeOrder.paymentMethod || 'Card / E-Transfer'})
+                    30% Deposit ({activeOrder.paymentMethod || 'Interac E-Transfer / Cash'})
                   </span>
                   <span className="font-mono">{formatCAD(activeOrder.quote.deposit, 2)}</span>
                 </div>

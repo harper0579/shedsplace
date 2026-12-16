@@ -42,7 +42,7 @@ export default function SiteFooter() {
             <li>Luxury Sheds: $4,499 – $9,999 CAD + HST</li>
             <li>Enclosures &amp; Boxes: $799 – $2,499 CAD + HST</li>
             <li>30% deposit starts build · 2-week setup</li>
-            <li>All payment methods accepted (Card, E-Transfer, Cash)</li>
+            <li>Interac E-Transfer or Cash accepted</li>
             <li>Quispamsis · Rothesay · Saint John · Hampton</li>
           </ul>
         </div>

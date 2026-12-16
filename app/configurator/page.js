@@ -52,7 +52,7 @@ export default function BuildShedConfigurator() {
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerLocation, setCustomerLocation] = useState('Quispamsis, NB');
   const [notes, setNotes] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('card');
+  const [paymentMethod, setPaymentMethod] = useState('etransfer');
   const [agreedToPrice, setAgreedToPrice] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsgs, setErrorMsgs] = useState([]);
@@ -215,7 +215,7 @@ export default function BuildShedConfigurator() {
         setErrorMsgs(
           Array.isArray(data.errors) && data.errors.length
             ? data.errors
-            : ['Could not lock build order. Please verify details and try again.']
+            : ['Could not send the build request. Please verify details and try again.']
         );
         return;
       }
@@ -239,7 +239,7 @@ export default function BuildShedConfigurator() {
         notes: combinedNotes,
         createdAt: new Date().toISOString().slice(0, 10),
         setupTargetDate: data.setupTargetDate,
-        status: 'Build Active — 30% Deposit Locked',
+        status: 'Build Request Received — Deposit Pending',
       };
 
       try {
@@ -1041,7 +1041,7 @@ export default function BuildShedConfigurator() {
         <div className="bs-modal-overlay" role="dialog" aria-modal="true">
           <div className="bs-modal-card" style={{ maxWidth: '640px' }}>
             <div className="bs-modal-head">
-              <h3>Secure Build Checkout &amp; 30% Deposit</h3>
+              <h3>Confirm Build Request &amp; 30% Deposit</h3>
               <button
                 type="button"
                 className="bs-modal-close"
@@ -1054,9 +1054,9 @@ export default function BuildShedConfigurator() {
             {receipt ? (
               <div role="status" style={{ padding: '8px 0' }}>
                 <div style={{ background: '#f4f9f4', border: '1px solid #c3e6cb', borderRadius: '8px', padding: '16px', marginBottom: '16px' }}>
-                  <h4 style={{ margin: '0 0 6px', color: '#155724' }}>Build Order {receipt.orderNo} Locked!</h4>
+                  <h4 style={{ margin: '0 0 6px', color: '#155724' }}>Build Request {receipt.orderNo} Received</h4>
                   <p style={{ margin: '0 0 10px', fontSize: '13.5px', color: '#155724' }}>
-                    30% deposit recorded ({formatCAD(receipt.quote.deposit, 2)} CAD). Target shop delivery &amp; setup date: <strong>{receipt.setupTargetDate}</strong>.
+                    30% deposit amount ({formatCAD(receipt.quote.deposit, 2)} CAD) received as a request. The shop will confirm your payment method and target delivery &amp; setup date: <strong>{receipt.setupTargetDate}</strong>.
                   </p>
                   <a
                     href={`/portal?order=${encodeURIComponent(receipt.orderNo)}`}
@@ -1152,7 +1152,7 @@ export default function BuildShedConfigurator() {
                     style={{ marginTop: '3px' }}
                   />
                   <span>
-                    I agree to the <strong>{formatCAD(totals.quote.total, 2)} CAD</strong> total and authorize the <strong>{formatCAD(totals.quote.deposit, 2)} CAD</strong> 30% deposit.
+                    I agree to the <strong>{formatCAD(totals.quote.total, 2)} CAD</strong> total and understand that the <strong>{formatCAD(totals.quote.deposit, 2)} CAD</strong> deposit will be confirmed with the shop by Interac E-Transfer or Cash.
                   </span>
                 </label>
 
@@ -1170,7 +1170,7 @@ export default function BuildShedConfigurator() {
                   className="bs-btn-buy"
                   style={{ width: '100%', padding: '12px' }}
                 >
-                  {submitting ? 'Locking Order...' : `Pay ${formatCAD(totals.quote.deposit, 2)} CAD Deposit & Start Build`}
+                  {submitting ? 'Sending Request...' : `Submit Build Request — ${formatCAD(totals.quote.deposit, 2)} CAD Deposit`}
                 </button>
               </form>
             )}

@@ -58,7 +58,6 @@ test('calcQuote matches locked pricing math for 5 canonical cases', () => {
 test('getTargetSetupDate returns 14 days later and formatOrderDispatch separates hardware & builder lists', () => {
   const setupDate = getTargetSetupDate(new Date('2026-12-08T12:00:00Z'));
   assert.equal(setupDate, '2026-12-22');
-  assert.ok(PAYMENT_METHODS.some((m) => m.id === 'card'));
   assert.ok(PAYMENT_METHODS.some((m) => m.id === 'etransfer'));
   assert.ok(PAYMENT_METHODS.some((m) => m.id === 'cash'));
 
@@ -73,7 +72,7 @@ test('getTargetSetupDate returns 14 days later and formatOrderDispatch separates
     optionNames: ['Insulation + interior pine finish'],
     deliveryLabel: 'Quispamsis, Rothesay & Hampton (Local)',
     qty: 1,
-    paymentMethodLabel: 'Credit / Debit Card',
+    paymentMethodLabel: 'Interac E-Transfer',
     quote,
     materials,
     cuts,

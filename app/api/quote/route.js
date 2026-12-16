@@ -35,7 +35,7 @@ export async function POST(req) {
     productName,
     selectedOptionIds = [],
     deliveryLabel = '',
-    paymentMethod = 'card',
+    paymentMethod = 'etransfer',
     agreedToPrice,
     notes = '',
   } = body || {};
@@ -80,7 +80,7 @@ export async function POST(req) {
       errors.push('Please confirm agreement to the total CAD price and 30% deposit terms.');
     }
     if (!validPayment) {
-      errors.push('Select a valid payment method (Card, Interac E-Transfer, or Cash).');
+      errors.push('Select Interac E-Transfer or Cash as your deposit method.');
     }
   }
 
@@ -103,7 +103,7 @@ export async function POST(req) {
     selectedOptionIds: safeOptionIds,
   });
 
-  const paymentMethodLabel = validPayment ? validPayment.label : 'Credit / Debit Card';
+  const paymentMethodLabel = validPayment ? validPayment.label : 'Interac E-Transfer';
   const dispatch = formatOrderDispatch({
     orderNo,
     customerName: isFullCheckout ? customer.name.trim() : 'Walk-in Estimate',
@@ -149,14 +149,14 @@ export async function POST(req) {
           configured: true,
           sent: true,
           recipient: shopRecipient,
-          status: `Build order, hardware material list & builder cut sheet emailed to ${shopRecipient}.`,
+          status: `Build request, hardware material list & builder cut sheet emailed to ${shopRecipient}.`,
         };
       } else {
         emailResult = {
           configured: true,
           sent: false,
           recipient: shopRecipient,
-          status: `Order locked for ${shopRecipient}, but automated mail relay returned an error. Forward the ready lists below.`,
+          status: `Build request prepared for ${shopRecipient}, but automated mail relay returned an error. Forward the ready lists below.`,
         };
       }
     } catch {
@@ -164,7 +164,7 @@ export async function POST(req) {
         configured: true,
         sent: false,
         recipient: shopRecipient,
-        status: `Order locked for ${shopRecipient}, but mail relay could not be reached. Forward the ready lists below.`,
+        status: `Build request prepared for ${shopRecipient}, but mail relay could not be reached. Forward the ready lists below.`,
       };
     }
   } else {
@@ -173,8 +173,8 @@ export async function POST(req) {
       sent: false,
       recipient: shopRecipient,
       status: web3formsKey
-        ? `Ready to email ${shopRecipient}.`
-        : `Order & 30% deposit lock recorded. Copy or forward the hardware store & builder lists below (add WEB3FORMS_KEY on server to auto-email ${shopRecipient}).`,
+        ? `Ready to email the build request to ${shopRecipient}.`
+        : `Build request recorded. Confirm the 30% deposit with the shop by Interac E-Transfer or Cash. Copy or forward the hardware store & builder lists below (add WEB3FORMS_KEY on server to auto-email ${shopRecipient}).`,
     };
   }
 

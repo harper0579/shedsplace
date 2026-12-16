@@ -49,8 +49,7 @@ export default function Quote() {
           <h1 className="page-title">Request a Site &amp; Build Quote</h1>
           <p className="page-lead">
             Luxury Sheds $4,499 – $9,999 CAD + 15% NB HST. Enclosures $799 –
-            $2,499 CAD + HST. 30% upfront deposit via Credit/Debit Card, Interac
-            E-Transfer, or Cash starts your build for 14-day site prep &amp; setup.
+            $2,499 CAD + HST. 30% upfront deposit by Interac E-Transfer or Cash starts your build for 14-day site prep &amp; setup.
           </p>
         </div>
 
@@ -194,7 +193,7 @@ export default function Quote() {
                   className="btn btn-primary"
                   style={{ padding: '8px 14px', fontSize: '13px' }}
                 >
-                  Configure &amp; Pay 30% Deposit Online →
+                  Configure &amp; Request a Build Quote →
                 </a>
               </div>
             )}

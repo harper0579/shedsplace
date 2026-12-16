@@ -355,7 +355,7 @@ export default function BlogDetail({ params }) {
                       textDecoration: 'none',
                     }}
                   >
-                    Configure &amp; Pay 30% Deposit →
+                    Configure &amp; Request a Build Quote →
                   </a>
                   <a
                     href="/catalog#lookbook"

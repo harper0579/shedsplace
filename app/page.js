@@ -21,8 +21,8 @@ const STEPS = [
   },
   {
     num: '02',
-    title: 'Agree, pay 30% & start',
-    desc: 'Confirm your final CAD total and pay the 30% deposit online using Card, Interac E-Transfer, or Cash.',
+    title: 'Agree, arrange 30% & start',
+    desc: 'Confirm your final CAD total and arrange the 30% deposit by Interac E-Transfer or Cash with the shop.',
   },
   {
     num: '03',
@@ -104,7 +104,7 @@ export default function Home() {
           </p>
           <div className="hero-actions">
             <a href="/configurator" className="btn btn-primary">
-              Build &amp; Pay 30% Deposit
+              Build &amp; Request a Quote
             </a>
             <a href="/catalog" className="btn btn-outline-light">
               Explore Catalog
@@ -121,7 +121,7 @@ export default function Home() {
               <strong>14-day turnaround</strong> for site prep &amp; setup
             </span>
             <span className="hero-meta-item">
-              <strong>Card, Interac E-Transfer &amp; Cash</strong> accepted
+              <strong>Interac E-Transfer &amp; Cash</strong> accepted
             </span>
           </div>
         </div>
@@ -373,7 +373,7 @@ export default function Home() {
               </div>
 
               <p style={{ fontSize: '12px', color: 'var(--ink-muted)', margin: '12px 0 18px' }}>
-                All major payment methods accepted (Credit/Debit Card, Interac E-Transfer, Cash). Site prep &amp; setup arrives 14 days from deposit.
+                Interac E-Transfer or Cash accepted. Site prep &amp; setup arrives 14 days after the deposit is confirmed.
               </p>
 
               <a
