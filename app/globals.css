@@ -2417,7 +2417,7 @@ a {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1024px) {
   .bs-app {
     min-width: 0;
     padding-bottom: 132px;
@@ -2452,7 +2452,7 @@ a {
 
   .bs-step-nav .cfg-step-tab {
     flex: 0 0 auto;
-    min-height: 40px;
+    min-height: 44px !important;
     padding: 8px 11px !important;
     white-space: nowrap;
   }
@@ -2464,7 +2464,7 @@ a {
 
   .bs-step-shell > div:last-child .bs-btn-export {
     flex: 1 1 0;
-    min-height: 40px;
+    min-height: 44px !important;
     padding: 0 10px;
     white-space: nowrap;
   }
@@ -2504,6 +2504,20 @@ a {
 
   .bs-swatch-row {
     padding: 10px 12px;
+  }
+
+  .bs-sidebar-icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .cfg-tool-btn {
+    min-height: 44px !important;
+  }
+
+  .cfg-zoom-btn {
+    width: 44px !important;
+    height: 44px !important;
   }
 
   .bs-stage-wrap {
