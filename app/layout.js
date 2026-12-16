@@ -26,6 +26,10 @@ export const metadata = {
   title: 'PLACED OUTDOOR — Built in our shop. Placed in one day.',
   description:
     'Black shed + cedar trim. Shop-built in Quispamsis and set up in two weeks across Saint John, Rothesay, Hampton & Southern NB. $4,499–$9,999 CAD + HST.',
+  icons: {
+    icon: '/favicon.ico',
+    shortcut: '/favicon.ico',
+  },
 };
 
 export default function RootLayout({ children }) {
