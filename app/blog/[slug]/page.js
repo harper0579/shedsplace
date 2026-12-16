@@ -1,9 +1,53 @@
-import { allBlogs, getArticle } from '../../../lib/blogs';
+import { notFound } from 'next/navigation';
+import { allBlogs, getArticle, getBlogBySlug } from '../../../lib/blogs';
 
-export const dynamic = 'force-dynamic';
-export const dynamicParams = true;
+const SITE_URL = 'https://shedsplace.vercel.app';
+
+export const dynamic = 'force-static';
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return allBlogs.map((post) => ({ slug: post.slug }));
+}
+
+export function generateMetadata({ params }) {
+  const post = getBlogBySlug(params.slug);
+  if (!post) {
+    return {
+      title: 'Guide not found | PLACED OUTDOOR',
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const title = `${post.title} | PLACED OUTDOOR`;
+  const description = (post.meta_description || post.blurb || '').slice(0, 160);
+  const url = `${SITE_URL}/blog/${post.slug}`;
+  const image = new URL(post.coverUrl, SITE_URL).toString();
+
+  return {
+    title,
+    description,
+    keywords: [post.title, post.category, 'Southern New Brunswick sheds', 'Quispamsis sheds'],
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'article',
+      url,
+      siteName: 'PLACED OUTDOOR',
+      title,
+      description,
+      images: [{ url: image, width: 1200, height: 800, alt: post.alt_text || post.title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [image],
+    },
+  };
+}
 
 export default function BlogDetail({ params }) {
+  if (!getBlogBySlug(params.slug)) notFound();
   const post = getArticle(params.slug);
   const currentIdx = allBlogs.findIndex((b) => b.slug === post.slug);
   const prevPost = currentIdx > 0 ? allBlogs[currentIdx - 1] : null;
@@ -12,8 +56,34 @@ export default function BlogDetail({ params }) {
       ? allBlogs[currentIdx + 1]
       : null;
 
+  const articleUrl = `${SITE_URL}/blog/${post.slug}`;
+  const articleImage = new URL(post.coverUrl, SITE_URL).toString();
+  const articleSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.title,
+    description: post.meta_description || post.blurb,
+    image: [articleImage],
+    mainEntityOfPage: articleUrl,
+    author: { '@type': 'Organization', name: 'PLACED OUTDOOR', url: SITE_URL },
+    publisher: { '@type': 'Organization', name: 'PLACED OUTDOOR', url: SITE_URL },
+    articleSection: post.category,
+  };
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: post.faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  };
+
   return (
-    <div style={{ background: '#f6f3ee', minHeight: '100vh', paddingBottom: '72px' }}>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <div style={{ background: '#f6f3ee', minHeight: '100vh', paddingBottom: '72px' }}>
       {/* Rich Colored Forest Green Header Hero Banner */}
       <div
         style={{
@@ -153,7 +223,7 @@ export default function BlogDetail({ params }) {
             >
               <img
                 src={post.coverUrl}
-                alt={post.title}
+                alt={post.alt_text || post.title}
                 style={{
                   width: '100%',
                   aspectRatio: '3 / 2',
@@ -518,5 +588,6 @@ export default function BlogDetail({ params }) {
         </article>
       </div>
     </div>
+    </>
   );
 }

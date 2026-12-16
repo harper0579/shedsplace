@@ -46,7 +46,7 @@ export default function BuildShedConfigurator() {
   const [toastMsg, setToastMsg] = useState('');
   const [printOpen, setPrintOpen] = useState(false);
 
-  // Checkout modal
+  // Build request modal
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
@@ -269,19 +269,19 @@ export default function BuildShedConfigurator() {
   return (
     <div className="bs-app" data-testid="buildshed-app">
       {/* Configurator Step Tabs Bar */}
-      <div style={{ background: '#ffffff', borderBottom: '1px solid #e2e8f0', padding: '10px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '13px', fontWeight: 700, color: '#1a202c', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+      <div className="bs-step-shell" style={{ background: '#ffffff', borderBottom: '1px solid #e2e8f0', padding: '10px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+        <div className="bs-step-group" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span className="bs-step-label" style={{ fontSize: '13px', fontWeight: 700, color: '#1a202c', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
             Full Build Studio:
           </span>
-          <div className="cfg-steps-nav" style={{ background: '#f8fafc', padding: '2px', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', gap: '4px' }}>
+          <div className="cfg-steps-nav bs-step-nav" style={{ background: '#f8fafc', padding: '2px', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', gap: '4px' }}>
             {[
               { id: 1, label: '1. Model & Size' },
               { id: 2, label: '2. Roof & Pitch' },
               { id: 3, label: '3. Doors & Windows' },
               { id: 4, label: '4. Colors & Finish' },
               { id: 5, label: '5. Foundation & Add-ons' },
-              { id: 6, label: '6. Review & Checkout' },
+              { id: 6, label: '6. Review & Request' },
             ].map((st) => (
               <button
                 key={st.id}
@@ -803,7 +803,7 @@ export default function BuildShedConfigurator() {
                   style={{ flex: 2 }}
                   onClick={() => setActiveTab(6)}
                 >
-                  Next: Review &amp; Checkout →
+                  Next: Review &amp; Request →
                 </button>
               </div>
             </div>
@@ -871,7 +871,7 @@ export default function BuildShedConfigurator() {
                   style={{ flex: 2, background: '#bc6c25' }}
                   onClick={() => setCheckoutOpen(true)}
                 >
-                  🛒 Secure Checkout &amp; 30% Deposit →
+                  Send Build Request &amp; Deposit Details →
                 </button>
               </div>
             </div>
@@ -935,7 +935,7 @@ export default function BuildShedConfigurator() {
               className="bs-btn-cart"
               onClick={() => setCheckoutOpen(true)}
             >
-              🛒 Checkout Now
+              Request This Build
             </button>
             <button
               type="button"
@@ -1036,7 +1036,7 @@ export default function BuildShedConfigurator() {
         </div>
       )}
 
-      {/* Checkout Modal */}
+      {/* Build Request Modal */}
       {checkoutOpen && (
         <div className="bs-modal-overlay" role="dialog" aria-modal="true">
           <div className="bs-modal-card" style={{ maxWidth: '640px' }}>
