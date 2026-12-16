@@ -185,7 +185,7 @@ export default function BlogDetail({ params }) {
                 preload="metadata"
                 style={{
                   width: '100%',
-                  aspectRatio: '3 / 2',
+                  aspectRatio: '16 / 9',
                   objectFit: 'cover',
                   display: 'block',
                 }}
@@ -224,6 +224,11 @@ export default function BlogDetail({ params }) {
               <img
                 src={post.coverUrl}
                 alt={post.alt_text || post.title}
+                width="1280"
+                height="853"
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 style={{
                   width: '100%',
                   aspectRatio: '3 / 2',
@@ -376,6 +381,10 @@ export default function BlogDetail({ params }) {
                 <img
                   src={post.posterUrl}
                   alt={post.posterTitle || post.title}
+                  width="1280"
+                  height="853"
+                  loading="lazy"
+                  decoding="async"
                   style={{
                     width: '100%',
                     height: 'auto',
@@ -465,7 +474,14 @@ export default function BlogDetail({ params }) {
                     style={{ textDecoration: 'none', borderTop: '4px solid #bc6c25' }}
                   >
                     <div className="card-media blog-card-media">
-                      <img src={rel.coverUrl} alt={rel.title} />
+                      <img
+                        src={rel.coverUrl}
+                        alt={rel.title}
+                        width="1280"
+                        height="853"
+                        loading="lazy"
+                        decoding="async"
+                      />
                     </div>
                     <div className="card-body" style={{ padding: '16px' }}>
                       <p className="card-meta" style={{ marginBottom: '4px', color: '#bc6c25', fontWeight: 700 }}>

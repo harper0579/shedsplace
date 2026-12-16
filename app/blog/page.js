@@ -139,7 +139,14 @@ export default function Blog() {
                       }}
                     />
                   ) : (
-                    <img src={post.coverUrl} alt={post.alt_text || post.title} />
+                    <img
+                      src={post.coverUrl}
+                      alt={post.alt_text || post.title}
+                      width="1280"
+                      height="853"
+                      loading="lazy"
+                      decoding="async"
+                    />
                   )}
                 </div>
                 <div className="card-body">
