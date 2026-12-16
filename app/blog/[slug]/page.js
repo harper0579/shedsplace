@@ -95,7 +95,7 @@ export default function BlogDetail({ params }) {
           background: 'linear-gradient(135deg, #12241d 0%, #1a362b 100%)',
           color: '#ffffff',
           padding: '48px 24px 56px',
-          borderBottom: '4px solid #bc6c25',
+          borderBottom: '4px solid #8f4b1c',
           marginBottom: '40px',
         }}
       >
@@ -118,7 +118,7 @@ export default function BlogDetail({ params }) {
           <div
             style={{
               display: 'inline-block',
-              background: '#bc6c25',
+              background: '#8f4b1c',
               color: '#ffffff',
               fontSize: '11px',
               fontWeight: 700,
@@ -178,7 +178,7 @@ export default function BlogDetail({ params }) {
                 borderRadius: 'var(--radius-lg)',
                 overflow: 'hidden',
                 background: '#12241d',
-                border: '2px solid #bc6c25',
+                border: '2px solid #8f4b1c',
                 boxShadow: '0 16px 36px rgba(18, 36, 29, 0.15)',
               }}
             >
@@ -187,7 +187,7 @@ export default function BlogDetail({ params }) {
                 poster={post.coverUrl}
                 controls
                 playsInline
-                preload="metadata"
+                preload="none"
                 style={{
                   width: '100%',
                   aspectRatio: '16 / 9',
@@ -222,25 +222,28 @@ export default function BlogDetail({ params }) {
                 margin: '0 0 36px',
                 borderRadius: 'var(--radius-lg)',
                 overflow: 'hidden',
-                border: '2px solid #bc6c25',
+                border: '2px solid #8f4b1c',
                 boxShadow: '0 16px 36px rgba(18, 36, 29, 0.15)',
               }}
             >
-              <img
-                src={post.coverUrl}
-                alt={post.alt_text || post.title}
-                width="1280"
-                height="853"
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                style={{
-                  width: '100%',
-                  aspectRatio: '3 / 2',
-                  objectFit: 'cover',
-                  display: 'block',
-                }}
-              />
+              <picture>
+                <source media="(max-width: 767px)" srcSet={post.mobileCoverUrl} />
+                <img
+                  src={post.coverUrl}
+                  alt={post.alt_text || post.title}
+                  width="1280"
+                  height="853"
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                  style={{
+                    width: '100%',
+                    aspectRatio: '3 / 2',
+                    objectFit: 'cover',
+                    display: 'block',
+                  }}
+                />
+              </picture>
             </figure>
           )}
 
@@ -252,7 +255,7 @@ export default function BlogDetail({ params }) {
                 style={{
                   background: idx % 2 === 0 ? '#ffffff' : '#fbf7f3',
                   border: '1px solid #e2e8f0',
-                  borderLeft: '4px solid #bc6c25',
+                  borderLeft: '4px solid #8f4b1c',
                   borderRadius: 'var(--radius-md)',
                   padding: '28px 32px',
                   boxShadow: '0 4px 16px rgba(0,0,0,0.03)',
@@ -374,7 +377,7 @@ export default function BlogDetail({ params }) {
 
           {/* Companion Editorial Edition Poster */}
           {post.posterUrl && (
-            <section className="blog-poster-panel" style={{ background: '#12241d', border: '2px solid #bc6c25', borderRadius: 'var(--radius-lg)', padding: '32px' }}>
+            <section className="blog-poster-panel" style={{ background: '#12241d', border: '2px solid #8f4b1c', borderRadius: 'var(--radius-lg)', padding: '32px' }}>
               <div
                 style={{
                   borderRadius: 'var(--radius-md)',
@@ -401,7 +404,7 @@ export default function BlogDetail({ params }) {
                 <div
                   style={{
                     display: 'inline-block',
-                    background: '#bc6c25',
+                    background: '#8f4b1c',
                     color: '#ffffff',
                     fontSize: '11px',
                     fontWeight: 700,
@@ -432,7 +435,7 @@ export default function BlogDetail({ params }) {
                       justifyContent: 'center',
                       height: '42px',
                       padding: '0 22px',
-                      background: '#bc6c25',
+                      background: '#8f4b1c',
                       color: '#ffffff',
                       fontWeight: 700,
                       borderRadius: '8px',
@@ -476,9 +479,11 @@ export default function BlogDetail({ params }) {
                     key={rel.slug}
                     href={`/blog/${rel.slug}`}
                     className="card"
-                    style={{ textDecoration: 'none', borderTop: '4px solid #bc6c25' }}
+                    style={{ textDecoration: 'none', borderTop: '4px solid #8f4b1c' }}
                   >
                     <div className="card-media blog-card-media">
+                    <picture>
+                      <source media="(max-width: 767px)" srcSet={rel.mobileCoverUrl} />
                       <img
                         src={rel.coverUrl}
                         alt={rel.title}
@@ -487,9 +492,10 @@ export default function BlogDetail({ params }) {
                         loading="lazy"
                         decoding="async"
                       />
+                    </picture>
                     </div>
                     <div className="card-body" style={{ padding: '16px' }}>
-                      <p className="card-meta" style={{ marginBottom: '4px', color: '#bc6c25', fontWeight: 700 }}>
+                      <p className="card-meta" style={{ marginBottom: '4px', color: '#8f4b1c', fontWeight: 700 }}>
                         Guide #{rel.number}
                         {rel.hasVideo ? ' · 🎥 Video' : ''}
                       </p>
@@ -531,6 +537,10 @@ export default function BlogDetail({ params }) {
               <img
                 src="/logos/placed-black-logo.png"
                 alt="PLACED OUTDOOR"
+                width="220"
+                height="74"
+                loading="lazy"
+                decoding="async"
                 style={{ height: '34px', width: 'auto', display: 'block' }}
               />
             </div>
@@ -558,7 +568,7 @@ export default function BlogDetail({ params }) {
                   justifyContent: 'center',
                   height: '44px',
                   padding: '0 24px',
-                  background: '#bc6c25',
+                  background: '#8f4b1c',
                   color: '#ffffff',
                   fontWeight: 700,
                   borderRadius: '8px',

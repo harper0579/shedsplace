@@ -12,7 +12,7 @@
   --cedar: #b07a4a;
   --cedar-hover: #946134;
   --cedar-light: #d69e6c;
-  --amber-btn: #bc6c25;
+  --amber-btn: #8f4b1c;
   --amber-hover: #a45c1e;
   --border-hairline: rgba(18, 24, 21, 0.1);
   --border-strong: rgba(18, 24, 21, 0.18);
@@ -2301,7 +2301,7 @@ a {
 .bs-btn-cart {
   height: 40px;
   padding: 0 20px;
-  background: #bc6c25;
+  background: #8f4b1c;
   color: #ffffff;
   border: none;
   border-radius: 8px;
