@@ -19,7 +19,12 @@ export function generateMetadata({ params }) {
     };
   }
 
-  const title = `${post.title} | PLACED OUTDOOR`;
+  const seoTitleOverrides = {
+    6: 'Site Prep: Gravel Pad $350 & 4-Hour Foundation | PLACED',
+    11: 'Dog Villas: Insulated & Dry for NB Winters | PLACED',
+    13: 'Heat Pump Shields: 18-Inch Airflow Clearance | PLACED',
+  };
+  const title = seoTitleOverrides[post.number] || `${post.title} | PLACED OUTDOOR`;
   const description = (post.meta_description || post.blurb || '').slice(0, 160);
   const url = `${SITE_URL}/blog/${post.slug}`;
   const image = new URL(post.coverUrl, SITE_URL).toString();
